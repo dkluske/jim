@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.sqlDelight)
+    alias(libs.plugins.ksp)
 }
 
 kotlin {
@@ -44,6 +45,7 @@ kotlin {
             implementation(libs.kstore)
             implementation(libs.jetbrains.androidx.icons.core)
             implementation(libs.bundles.androidx.paging)
+            implementation(libs.lyricist)
         }
 
         commonTest.dependencies {
@@ -86,8 +88,26 @@ kotlin {
 }
 
 dependencies {
+    add("kspCommonMainMetadata", libs.lyricist.processor)
     debugImplementation(libs.compose.ui.tooling)
 }
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+    if (name != "kspCommonMainKotlinMetadata") {
+        dependsOn("kspCommonMainKotlinMetadata")
+    }
+}
+
+tasks.configureEach {
+    if (name == "kspKotlinJvm") {
+        dependsOn("kspCommonMainKotlinMetadata")
+    }
+}
+
+kotlin.sourceSets.commonMain {
+    kotlin.srcDir("build/generated/ksp/metadata/commonMain/kotlin")
+}
+
 android {
     namespace = "net.jim"
     compileSdk = 36

@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cafe.adriel.lyricist.LocalStrings
 import net.jim.components.EditableHeader
 import net.jim.components.WorkoutPlanSummaryWidget
 import net.jim.data.models.Identifier
@@ -87,8 +88,9 @@ fun WorkoutPlanView(
     workoutPlanIdentifier: Identifier?,
     viewModel: WorkoutPlanViewModel
 ) {
+    val strings = LocalStrings.current
     val workoutPlan = remember {
-        mutableStateOf(WorkoutPlanFactory().name(workoutPlanIdentifier?.name ?: "New Plan")) // TODO: i18n
+        mutableStateOf(WorkoutPlanFactory().name(workoutPlanIdentifier?.name ?: strings.newWorkoutPlan))
     }
 
     LaunchedEffect(Unit) {
@@ -127,7 +129,7 @@ fun WorkoutPlanView(
                     }
                 ) {
                     Text(
-                        text = "Save" // TODO: i18n
+                        text = strings.save
                     )
                 }
             }
@@ -137,7 +139,7 @@ fun WorkoutPlanView(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
         ) {
             Text(
-                text = "Summary" // TODO: i18n
+                text = strings.summary
             )
         }
         Row(
@@ -151,7 +153,7 @@ fun WorkoutPlanView(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
         ) {
             Text(
-                text = "Parts" // TODO: i18n
+                text = strings.parts
             )
         }
         Row(

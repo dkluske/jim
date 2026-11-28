@@ -9,11 +9,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import jim.sharedui.generated.resources.*
+import cafe.adriel.lyricist.LocalStrings
 import net.jim.components.utils.ListWrapper
 import net.jim.data.models.Identifier
 import net.jim.data.models.JsonExerciseType
-import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 data class WorkoutWidgetPlan(
@@ -36,7 +35,7 @@ fun WorkoutPlansWidget(
                 wrap = 3,
                 onEmpty = {
                     Text(
-                        text = stringResource(Res.string.noPlansCreateOne),
+                        text = LocalStrings.current.noPlansCreateOne,
                         style = MaterialTheme.typography.displaySmall
                     )
                 },
@@ -47,7 +46,7 @@ fun WorkoutPlansWidget(
                         }
                     ) {
                         Text(
-                            text = stringResource(Res.string.showMore),
+                            text = LocalStrings.current.showMore,
                             style = MaterialTheme.typography.displaySmall
                         )
                     }
@@ -126,7 +125,7 @@ fun WorkoutPlansWidget(
                                         verticalArrangement = Arrangement.Top
                                     ) {
                                         Text(
-                                            text = stringResource(Res.string.defaultTag),
+                                            text = LocalStrings.current.defaultTag,
                                             color = MaterialTheme.colorScheme.primary,
                                             style = MaterialTheme.typography.displaySmall
                                         )
@@ -148,7 +147,7 @@ fun WorkoutPlansWidget(
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
                                         Text(
-                                            text = stringResource(Res.string.startButton),
+                                            text = LocalStrings.current.startButton,
                                             color = MaterialTheme.colorScheme.onPrimary,
                                             style = MaterialTheme.typography.displaySmall
                                         )

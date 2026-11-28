@@ -12,11 +12,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import jim.sharedui.generated.resources.*
+import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 data class CalendarWidgetEntry(
@@ -87,12 +86,12 @@ private fun CalendarWidgetEntry(
 @Composable
 private fun DayOfWeek.toAbbreviatedString(): String {
     return when (this) {
-        DayOfWeek.MONDAY -> stringResource(Res.string.mondayAbbreviated)
-        DayOfWeek.TUESDAY -> stringResource(Res.string.tuesdayAbbreviated)
-        DayOfWeek.WEDNESDAY -> stringResource(Res.string.wednesdayAbbreviated)
-        DayOfWeek.THURSDAY -> stringResource(Res.string.thursdayAbbreviated)
-        DayOfWeek.FRIDAY -> stringResource(Res.string.fridayAbbreviated)
-        DayOfWeek.SATURDAY -> stringResource(Res.string.saturdayAbbreviated)
-        DayOfWeek.SUNDAY -> stringResource(Res.string.sundayAbbreviated)
+        DayOfWeek.MONDAY -> LocalStrings.current.mondayAbbreviated
+        DayOfWeek.TUESDAY -> LocalStrings.current.tuesdayAbbreviated
+        DayOfWeek.WEDNESDAY -> LocalStrings.current.wednesdayAbbreviated
+        DayOfWeek.THURSDAY -> LocalStrings.current.thursdayAbbreviated
+        DayOfWeek.FRIDAY -> LocalStrings.current.fridayAbbreviated
+        DayOfWeek.SATURDAY -> LocalStrings.current.saturdayAbbreviated
+        DayOfWeek.SUNDAY -> LocalStrings.current.sundayAbbreviated
     }
 }

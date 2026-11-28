@@ -4,7 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import jim.sharedui.generated.resources.Res
+import cafe.adriel.lyricist.ProvideStrings
+import cafe.adriel.lyricist.rememberStrings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.jim.data.DatabaseDriverManager
@@ -21,32 +22,37 @@ import net.jim.ui.navigation.NavigationRoot
 @Composable
 fun App(
     databaseDriverManager: DatabaseDriverManager
-) = AppTheme {
-    val database = JimDatabaseManager.createDatabase(databaseDriverManager)
-    val tableHolder = TableHolder(database)
+) {
+    val lyricist = rememberStrings()
+    ProvideStrings(lyricist) {
+        AppTheme {
+            val database = JimDatabaseManager.createDatabase(databaseDriverManager)
+            val tableHolder = TableHolder(database)
 
-    val backStack = remember { mutableStateOf(NavStack<Route>(HomeRoute)) }
+            val backStack = remember { mutableStateOf(NavStack<Route>(HomeRoute)) }
 
-    val root = remember {
-        Root(
-            navStack = backStack
-        )
-    }
-    NavigationRoot(
-        root = root,
-        tableHolder = tableHolder
-    )
+            val root = remember {
+                Root(
+                    navStack = backStack
+                )
+            }
+            NavigationRoot(
+                root = root,
+                tableHolder = tableHolder
+            )
 
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.Default) {
-            loadMissingRevisions(tableHolder.jsonExerciseTable)
+            LaunchedEffect(Unit) {
+                withContext(Dispatchers.Default) {
+                    loadMissingRevisions(tableHolder.jsonExerciseTable)
+                }
+            }
         }
     }
 }
 
 private suspend fun loadMissingRevisions(jsonExerciseTable: JsonExerciseTable) {
     ((jsonExerciseTable.getMaxStoredRevision() + 1)..jsonExerciseTable.MAX_REVISION).forEach { revision ->
-        val bytes = Res.readBytes("files/exercises/exercises_$revision.json")
+        val bytes = jim.sharedui.generated.resources.Res.readBytes("files/exercises/exercises_$revision.json")
         JimDatabaseManager.json.decodeFromString<JsonExerciseChangeset>(bytes.decodeToString()).let {
             it.exercises.forEach { exercise ->
                 when (it.dbOperationType) {

@@ -5,14 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import jim.sharedui.generated.resources.Res
-import jim.sharedui.generated.resources.noWorkoutsStartNow
-import jim.sharedui.generated.resources.showMore
+import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import net.jim.components.utils.ListWrapper
 import net.jim.data.models.Identifier
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -36,7 +33,7 @@ fun WorkoutHistoryWidget(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = stringResource(Res.string.noWorkoutsStartNow),
+                    text = LocalStrings.current.noWorkoutsStartNow,
                     style = MaterialTheme.typography.displaySmall
                 )
             }
@@ -48,7 +45,7 @@ fun WorkoutHistoryWidget(
                 }
             ) {
                 Text(
-                    text = stringResource(Res.string.showMore),
+                    text = LocalStrings.current.showMore,
                     style = MaterialTheme.typography.displaySmall
                 )
             }
