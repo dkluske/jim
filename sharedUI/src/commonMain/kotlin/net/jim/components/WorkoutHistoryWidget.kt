@@ -34,7 +34,7 @@ fun WorkoutHistoryWidget(
             ) {
                 Text(
                     text = LocalStrings.current.noWorkoutsStartNow,
-                    style = MaterialTheme.typography.displaySmall
+                    style = MaterialTheme.typography.bodyLarge
                 )
             }
         },
@@ -46,7 +46,7 @@ fun WorkoutHistoryWidget(
             ) {
                 Text(
                     text = LocalStrings.current.showMore,
-                    style = MaterialTheme.typography.displaySmall
+                    style = MaterialTheme.typography.labelLarge
                 )
             }
         }
@@ -58,7 +58,7 @@ fun WorkoutHistoryWidget(
         ) {
             Text(
                 text = workout.finishDate.toLocalDateTime(TimeZone.currentSystemDefault()).toString(),
-                style = MaterialTheme.typography.displaySmall
+                style = MaterialTheme.typography.bodyMedium
             )
         }
     }

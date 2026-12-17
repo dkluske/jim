@@ -59,7 +59,7 @@ private fun CalendarWidgetEntry(
         ) {
             Text(
                 text = date.dayOfWeek.toAbbreviatedString(),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.titleSmall,
                 color = if (value.hasWorkedOut) {
                     MaterialTheme.colorScheme.onPrimary
                 } else {
@@ -72,7 +72,7 @@ private fun CalendarWidgetEntry(
         ) {
             Text(
                 text = date.day.toString(),
-                style = MaterialTheme.typography.displaySmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = if (value.hasWorkedOut) {
                     MaterialTheme.colorScheme.onPrimary
                 } else {

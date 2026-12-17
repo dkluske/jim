@@ -36,7 +36,7 @@ fun WorkoutPlansWidget(
                 onEmpty = {
                     Text(
                         text = LocalStrings.current.noPlansCreateOne,
-                        style = MaterialTheme.typography.displaySmall
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 },
                 onShowMore = {
@@ -47,7 +47,7 @@ fun WorkoutPlansWidget(
                     ) {
                         Text(
                             text = LocalStrings.current.showMore,
-                            style = MaterialTheme.typography.displaySmall
+                            style = MaterialTheme.typography.labelLarge
                         )
                     }
                 }
@@ -59,7 +59,7 @@ fun WorkoutPlansWidget(
                     headlineContent = {
                         Text(
                             text = plan.name,
-                            style = MaterialTheme.typography.displaySmall
+                            style = MaterialTheme.typography.titleMedium
                         )
                     },
                     trailingContent = {
@@ -101,7 +101,7 @@ fun WorkoutPlansWidget(
                                             Text(
                                                 text = plan.name,
                                                 color = MaterialTheme.colorScheme.onBackground,
-                                                style = MaterialTheme.typography.displaySmall,
+                                                style = MaterialTheme.typography.titleMedium,
                                                 modifier = Modifier.clickable {
                                                     onClick(
                                                         Identifier(plan.id, plan.name)
@@ -114,7 +114,7 @@ fun WorkoutPlansWidget(
                                         Text(
                                             text = plan.primaryMuscles.joinToString(),
                                             color = MaterialTheme.colorScheme.onSecondary,
-                                            style = MaterialTheme.typography.displaySmall
+                                            style = MaterialTheme.typography.bodySmall
                                         )
                                     }
                                 }
@@ -127,7 +127,7 @@ fun WorkoutPlansWidget(
                                         Text(
                                             text = LocalStrings.current.defaultTag,
                                             color = MaterialTheme.colorScheme.primary,
-                                            style = MaterialTheme.typography.displaySmall
+                                            style = MaterialTheme.typography.labelSmall
                                         )
                                     }
                                 }
@@ -149,7 +149,7 @@ fun WorkoutPlansWidget(
                                         Text(
                                             text = LocalStrings.current.startButton,
                                             color = MaterialTheme.colorScheme.onPrimary,
-                                            style = MaterialTheme.typography.displaySmall
+                                            style = MaterialTheme.typography.labelLarge
                                         )
                                     }
                                 }
