@@ -52,7 +52,10 @@ data class WorkoutPlanRoute(
 ) : Route.SecondaryRoute
 
 @Serializable
-data object WorkoutPlanPartRoute : Route.SecondaryRoute
+data class WorkoutPlanPartRoute(
+    val workoutPlanIdentifier: Identifier,
+    val workoutPlanPartIdentifier: Identifier? = null,
+) : Route.SecondaryRoute
 
 @Serializable
 data class WorkoutEntryDetailRoute(

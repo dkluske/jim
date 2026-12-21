@@ -8,7 +8,7 @@ data class WorkoutPlanTable(
     override val database: JimRuntimeDatabase
 ) : Table<Uuid, WorkoutPlan> {
     override fun getById(id: Uuid): WorkoutPlan {
-        return database.workoutPlansQueries.getAll().executeAsOne().let {
+        return database.workoutPlansQueries.getById(id).executeAsOne().let {
             WorkoutPlan.fromDB(it)
         }
     }

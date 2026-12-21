@@ -9,21 +9,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cafe.adriel.lyricist.LocalStrings
+import net.jim.ui.SettingsRoute
 import net.jim.ui.components.MainRouteScaffold
 
 @Composable
 fun SettingsView(
     viewModel: SettingsViewModel
 ) {
+    val strings = LocalStrings.current
     MainRouteScaffold(
-        root = viewModel.root
+        root = viewModel.root,
+        selected = SettingsRoute
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                text = "Settings"
+                text = strings.settings
             )
             IconButton(
                 onClick = {
@@ -32,7 +36,7 @@ fun SettingsView(
             ) {
                 Icon(
                     imageVector = Icons.Filled.Clear,
-                    contentDescription = "Clear Settings"
+                    contentDescription = strings.settings
                 )
             }
         }

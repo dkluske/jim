@@ -79,7 +79,10 @@ fun NavigationRoot(
                             viewModel = WorkoutPlanPartRunViewModel(
                                 root = root,
                                 routeOrigin = key,
-                                workoutPlanPartIdentifier = key.workoutPlanPartIdentifier
+                                workoutPlanPartIdentifier = key.workoutPlanPartIdentifier,
+                                workoutPlanPartTable = tableHolder.workoutPlanPartTable,
+                                jsonExerciseTable = tableHolder.jsonExerciseTable,
+                                workoutEntryTable = tableHolder.workoutEntryTable
                             )
                         )
                     }
@@ -100,7 +103,11 @@ fun NavigationRoot(
                         WorkoutPlanPartView(
                             viewModel = WorkoutPlanPartViewModel(
                                 root = root,
-                                routeOrigin = key
+                                routeOrigin = key,
+                                workoutPlanIdentifier = key.workoutPlanIdentifier,
+                                workoutPlanPartIdentifier = key.workoutPlanPartIdentifier,
+                                workoutPlanPartTable = tableHolder.workoutPlanPartTable,
+                                jsonExerciseTable = tableHolder.jsonExerciseTable
                             )
                         )
                     }
@@ -125,7 +132,10 @@ fun NavigationRoot(
                         )
                     }
 
-                    is BottomSheet.WorkoutPlanPartSelectionModal -> NavEntry(key) {
+                    is BottomSheet.WorkoutPlanPartSelectionModal -> NavEntry(
+                        key,
+                        metadata = BottomSheetSceneStrategy.bottomSheet()
+                    ) {
                         WorkoutPlanPartSelectionBottomSheet(
                             viewModel = WorkoutPlanPartSelectionBottomSheetViewModel(
                                 root = root,

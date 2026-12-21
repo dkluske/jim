@@ -47,7 +47,7 @@ data class WorkoutPlanPartTable(
             workout_plan_id = entity.workoutPlanId,
             exercises = entity.exercises,
             id_ = id,
-            quantity = entity.quantity.toLong()
+            quantity = if (entity.isFlexible) entity.quantity.toLong() else 100L + entity.fixedDays.sumOf { 1 shl it.ordinal }
         )
         return entity
     }

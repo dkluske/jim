@@ -19,17 +19,23 @@ data class WorkoutPlanViewModel(
         return workoutPlanTable.getById(id)
     }
 
+    fun getWorkoutPlanByIdOrNull(id: Uuid): WorkoutPlan? = workoutPlanTable.getAll().firstOrNull { it.id == id }
+
     fun getPlanPartsByWorkoutPlanId(id: Uuid): List<WorkoutPlanPart> {
         return workoutPlanPartTable.getByWorkoutPlanId(id)
     }
 
     fun saveWorkoutPlan(plan: WorkoutPlan) {
-        workoutPlanTable.save(plan)
+        if (workoutPlanTable.getAll().any { it.id == plan.id }) workoutPlanTable.update(plan.id, plan)
+        else workoutPlanTable.save(plan)
     }
 
     fun saveWorkoutPlanParts(parts: List<WorkoutPlanPart>) {
         parts.forEach {
-            workoutPlanPartTable.save(it)
+            if (workoutPlanPartTable.getAll()
+                    .any { existing -> existing.id == it.id }
+            ) workoutPlanPartTable.update(it.id, it)
+            else workoutPlanPartTable.save(it)
         }
     }
 }

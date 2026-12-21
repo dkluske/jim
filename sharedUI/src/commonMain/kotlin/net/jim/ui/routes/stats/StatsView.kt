@@ -8,20 +8,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import cafe.adriel.lyricist.LocalStrings
+import net.jim.ui.StatsRoute
 import net.jim.ui.components.MainRouteScaffold
 
 @Composable
 fun StatsView(
     viewModel: StatsViewModel
 ) {
+    val strings = LocalStrings.current
     MainRouteScaffold(
-        root = viewModel.root
+        root = viewModel.root,
+        selected = StatsRoute
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(8.dp)
         ) {
             Text(
-                text = "Stats"
+                text = strings.stats
             )
         }
         Row(
