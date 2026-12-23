@@ -98,8 +98,11 @@ fun WorkoutPlanView(
         )
     }
     var planName by remember { mutableStateOf(workoutPlan.value.name()) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
 
-    LaunchedEffect(viewModel.root.navStack.value.lastOrNull()) {
+    // The parent route is the same before and after editing a training day, so
+    // observing only lastOrNull() does not restart this effect when the child is popped.
+    LaunchedEffect(viewModel.root.navStack.value.toList()) {
         viewModel.getWorkoutPlanByIdOrNull(workoutPlan.value.id())?.let { plan ->
             workoutPlan.value = WorkoutPlanFactory.fromWorkoutPlan(
                 plan = plan,
@@ -113,6 +116,16 @@ fun WorkoutPlanView(
         title = strings.workoutPlanTitle,
         subtitle = strings.edit,
         action = strings.save,
+        bottomBar = {
+            if (viewModel.getWorkoutPlanByIdOrNull(workoutPlan.value.id()) != null) {
+                OutlinedButton(
+                    onClick = { showDeleteConfirmation = true },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
+                ) {
+                    Text(strings.deleteWorkoutPlan, color = androidx.compose.ui.graphics.Color(0xFFFF8A8A))
+                }
+            }
+        },
         onBack = { viewModel.root.navStack.value.remove(viewModel.routeOrigin) },
         onAction = {
             viewModel.saveWorkoutPlan(workoutPlan.value.name(planName).build())
@@ -198,6 +211,25 @@ fun WorkoutPlanView(
             )
         }, modifier = Modifier.fillMaxWidth()) { Text("+ ${strings.addTrainingDay}") }
         Spacer(Modifier.height(12.dp))
+    }
+
+    if (showDeleteConfirmation) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showDeleteConfirmation = false },
+            title = { Text(strings.deleteWorkoutPlan) },
+            text = { Text(strings.deleteWorkoutPlanConfirmation) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    viewModel.deleteWorkoutPlan(workoutPlan.value.id())
+                    viewModel.root.navStack.value.remove(viewModel.routeOrigin)
+                }) { Text(strings.deleteWorkoutPlan, color = androidx.compose.ui.graphics.Color(0xFFFF8A8A)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showDeleteConfirmation = false }) {
+                    Text(strings.previous)
+                }
+            }
+        )
     }
 }
 

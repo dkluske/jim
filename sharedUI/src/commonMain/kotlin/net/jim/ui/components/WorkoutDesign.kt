@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import net.jim.Root
@@ -38,6 +39,7 @@ fun WorkoutPage(
     onBack: (() -> Unit)? = null,
     onAction: () -> Unit = {},
     bottomBar: @Composable (() -> Unit)? = null,
+    verticalSpacing: Dp = 18.dp,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -73,7 +75,7 @@ fun WorkoutPage(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                verticalArrangement = Arrangement.spacedBy(verticalSpacing),
                 content = content
             )
         }
@@ -163,6 +165,7 @@ fun SegmentedButtonGroup(
     selectedIndices: Set<Int>,
     onSelectionChange: (Set<Int>) -> Unit,
     multipleSelection: Boolean = false,
+    enabled: Boolean = true,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -179,11 +182,14 @@ fun SegmentedButtonGroup(
                         } else setOf(index)
                     )
                 },
+                enabled = enabled,
                 modifier = Modifier.weight(1f).defaultMinSize(minWidth = 0.dp),
                 shape = RoundedCornerShape(13.dp),
                 colors = ButtonDefaults.textButtonColors(
                     containerColor = if (selected) Lime else Color.Transparent,
-                    contentColor = if (selected) Color(0xFF0B0B0C) else Color(0xFFF4F4F5)
+                    contentColor = if (selected) Color(0xFF0B0B0C) else Color(0xFFF4F4F5),
+                    disabledContainerColor = if (selected) Lime else Color.Transparent,
+                    disabledContentColor = if (selected) Color(0xFF0B0B0C) else Color(0xFFA1A1AA)
                 ),
                 contentPadding = PaddingValues(horizontal = 1.dp, vertical = 10.dp)
             ) {

@@ -12,6 +12,7 @@ data class WorkoutEntryExercise(
     override val id: Uuid,
     val workoutPlanPartId: Uuid,
     val workoutEntryId: Uuid,
+    val jsonExerciseId: Uuid,
     val execution: ExerciseExecution
 ) : Entity<Uuid, Workout_entry_exercises> {
     override fun toDB(): Workout_entry_exercises {
@@ -19,6 +20,7 @@ data class WorkoutEntryExercise(
             id = id,
             workout_plan_part_id = workoutPlanPartId,
             workout_entry_id = workoutEntryId,
+            json_exercise_id = jsonExerciseId,
             execution = execution
         )
     }
@@ -33,9 +35,13 @@ data class WorkoutEntryExercise(
     @Serializable
     @SerialName("WorkoutEntryExercise.WeighedRepetitionExerciseExecution")
     data class WeighedRepetitionExerciseExecution(
-        val sets: Map<Int, Int>, // Map<Repetitions, Weight>
+        val sets: List<Set>,
         override val intensity: Int
-    ) : ExerciseExecution
+    ) : ExerciseExecution {
+        @Serializable
+        @SerialName("WorkoutEntryExercise.Set")
+        data class Set(val repetitions: Int, val weightKg: Double?)
+    }
 
     companion object : EntityConvertable<Workout_entry_exercises, WorkoutEntryExercise> {
         override fun fromDB(db: Workout_entry_exercises): WorkoutEntryExercise {
@@ -43,6 +49,7 @@ data class WorkoutEntryExercise(
                 id = db.id,
                 workoutPlanPartId = db.workout_plan_part_id,
                 workoutEntryId = db.workout_entry_id,
+                jsonExerciseId = db.json_exercise_id,
                 execution = db.execution,
             )
         }

@@ -82,7 +82,8 @@ fun NavigationRoot(
                                 workoutPlanPartIdentifier = key.workoutPlanPartIdentifier,
                                 workoutPlanPartTable = tableHolder.workoutPlanPartTable,
                                 jsonExerciseTable = tableHolder.jsonExerciseTable,
-                                workoutEntryTable = tableHolder.workoutEntryTable
+                                workoutEntryTable = tableHolder.workoutEntryTable,
+                                workoutEntryExerciseTable = tableHolder.workoutEntryExerciseTable
                             )
                         )
                     }

@@ -100,5 +100,8 @@ data class Strings(
     val weekdays: String,
     val noWorkoutPlanParts: String,
     val noExercisesInWorkout: String,
+    val deleteWorkoutPlan: String,
+    val deleteWorkoutPlanConfirmation: String,
+    val lastSession: String,
 )
 

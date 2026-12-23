@@ -5,6 +5,7 @@ CREATE TABLE workout_entry_exercises (
     id TEXT AS Uuid NOT NULL PRIMARY KEY,
     workout_plan_part_id TEXT AS Uuid NOT NULL,
     workout_entry_id TEXT AS Uuid NOT NULL,
+    json_exercise_id TEXT AS Uuid NOT NULL,
     execution TEXT AS ExerciseExecution NOT NULL
 );
 
@@ -14,9 +15,12 @@ SELECT * FROM workout_entry_exercises;
 getById:
 SELECT * FROM workout_entry_exercises WHERE id = ?;
 
+getByJsonExerciseId:
+SELECT * FROM workout_entry_exercises WHERE json_exercise_id = ?;
+
 insert:
 INSERT INTO workout_entry_exercises(
-    id, workout_plan_part_id, workout_entry_id, execution
+    id, workout_plan_part_id, workout_entry_id, json_exercise_id, execution
 ) VALUES ?;
 
 updateById:

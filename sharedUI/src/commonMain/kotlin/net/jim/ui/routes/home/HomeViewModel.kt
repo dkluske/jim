@@ -1,7 +1,6 @@
 package net.jim.ui.routes.home
 
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.*
 import net.jim.Root
 import net.jim.components.CalendarWidgetEntry
 import net.jim.components.WorkoutHistoryWidget
@@ -23,19 +22,17 @@ data class HomeViewModel(
     private val workoutPlanPartTable: WorkoutPlanPartTable
 ) : ViewModel {
     fun getCalendarWorkoutEntries(): List<CalendarWidgetEntry> {
-        val today = Clock.System.now()
-        val start = today.minus(6.days)
+        val timeZone = TimeZone.currentSystemDefault()
+        val today = Clock.System.now().toLocalDateTime(timeZone).date
+        val start = today.minus(6, DateTimeUnit.DAY)
+        val workedOutDates = workoutEntryTable.getAllAfter(Clock.System.now().minus(7.days))
+            .mapNotNull { it.finishTime?.toLocalDateTime(timeZone)?.date }
 
-        val lastWorkouts = workoutEntryTable.getAllAfter(start)
-
-        return (0..6).map { day ->
+        return (0..6).map { offset ->
+            val date = start.plus(offset, DateTimeUnit.DAY)
             CalendarWidgetEntry(
-                date = start.plus(day.days),
-                hasWorkedOut = lastWorkouts.any {
-                    it.finishTime?.toLocalDateTime(TimeZone.currentSystemDefault())?.date == today.toLocalDateTime(
-                        TimeZone.currentSystemDefault()
-                    ).date
-                }
+                date = date,
+                hasWorkedOut = date in workedOutDates
             )
         }
     }

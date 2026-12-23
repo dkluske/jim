@@ -20,6 +20,10 @@ data class WorkoutEntryExerciseTable(
         }
     }
 
+    fun getByJsonExerciseId(jsonExerciseId: Uuid): List<WorkoutEntryExercise> =
+        database.workoutEntryExercisesQueries.getByJsonExerciseId(json_exercise_id = jsonExerciseId)
+            .executeAsList().map { WorkoutEntryExercise.fromDB(it) }
+
     override fun save(entity: WorkoutEntryExercise): WorkoutEntryExercise {
         database.workoutEntryExercisesQueries.insert(entity.toDB())
         return entity

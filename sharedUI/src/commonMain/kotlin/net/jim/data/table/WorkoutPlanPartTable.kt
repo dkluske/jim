@@ -26,6 +26,10 @@ data class WorkoutPlanPartTable(
         }
     }
 
+    fun deleteByWorkoutPlanId(workoutPlanId: Uuid) {
+        getByWorkoutPlanId(workoutPlanId).forEach { delete(it.id) }
+    }
+
     override fun save(entity: WorkoutPlanPart): WorkoutPlanPart {
         database.workoutPlanPartsQueries.insert(
             entity.toDB()

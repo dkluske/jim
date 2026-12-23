@@ -38,4 +38,9 @@ data class WorkoutPlanViewModel(
             else workoutPlanPartTable.save(it)
         }
     }
+
+    fun deleteWorkoutPlan(id: Uuid) {
+        workoutPlanPartTable.deleteByWorkoutPlanId(id)
+        workoutPlanTable.delete(id)
+    }
 }

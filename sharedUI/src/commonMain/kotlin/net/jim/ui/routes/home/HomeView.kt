@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
+import kotlinx.datetime.toLocalDateTime
 import net.jim.ui.BottomSheet
 import net.jim.ui.HomeRoute
 import net.jim.ui.WorkoutPlanRoute
@@ -23,6 +24,7 @@ import net.jim.ui.components.*
 @Composable
 fun HomeView(viewModel: HomeViewModel) {
     val strings = LocalStrings.current
+    val calendarEntries = viewModel.getCalendarWorkoutEntries()
     val showingPlanPartPicker = viewModel.root.navStack.value.lastOrNull() is BottomSheet.WorkoutPlanPartSelectionModal
     WorkoutPage(
         title = strings.readyToWorkQuestion,
@@ -35,30 +37,19 @@ fun HomeView(viewModel: HomeViewModel) {
                 strings.lastSevenDays,
                 strings.workoutsCount.replace(
                     "%d",
-                    viewModel.getCalendarWorkoutEntries().count { it.hasWorkedOut }.toString()
+                    calendarEntries.count { it.hasWorkedOut }.toString()
                 )
             )
             Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                listOf(
-                    strings.mondayAbbreviated,
-                    strings.tuesdayAbbreviated,
-                    strings.wednesdayAbbreviated,
-                    strings.thursdayAbbreviated,
-                    strings.fridayAbbreviated,
-                    strings.saturdayAbbreviated,
-                    strings.sundayAbbreviated
-                ).forEachIndexed { index, day ->
-                    val logged = viewModel.getCalendarWorkoutEntries().getOrNull(index)?.hasWorkedOut == true
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(day, color = Color(0xFFA1A1AA), style = MaterialTheme.typography.labelSmall)
-                        WorkoutTag(if (logged) "●" else "${14 + index}", logged)
-                    }
-                }
-            }
+            SegmentedButtonGroup(
+                labels = calendarEntries.map { entry ->
+                    "${dayLabel(entry.date.dayOfWeek, strings)}\n${entry.date.dayOfMonth}"
+                },
+                selectedIndices = calendarEntries.indices.filter { calendarEntries[it].hasWorkedOut }.toSet(),
+                onSelectionChange = {},
+                multipleSelection = true,
+                enabled = false
+            )
         }
         WorkoutSection(strings.yourPlans)
         Row(
@@ -104,7 +95,14 @@ fun HomeView(viewModel: HomeViewModel) {
             }
         }
         OutlinedButton(
-            onClick = { viewModel.root.navStack.value += WorkoutPlanRoute(null) },
+            onClick = {
+                viewModel.root.navStack.value += WorkoutPlanRoute(
+                    net.jim.data.models.Identifier(
+                        kotlin.uuid.Uuid.random(),
+                        strings.newWorkoutPlan
+                    )
+                )
+            },
             modifier = Modifier.fillMaxWidth(),
             shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
         ) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(strings.createPlan) }
@@ -113,7 +111,13 @@ fun HomeView(viewModel: HomeViewModel) {
             WorkoutCard {
                 Text(workout.workoutPlanPartIdentifier.name, fontWeight = FontWeight.SemiBold)
                 Text(
-                    workout.finishDate.toString(),
+                    workout.finishDate.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).let { date ->
+                        "${date.dayOfMonth.toString().padStart(2, '0')}.${
+                            date.monthNumber.toString().padStart(2, '0')
+                        }.${date.year} | ${date.hour.toString().padStart(2, '0')}:${
+                            date.minute.toString().padStart(2, '0')
+                        }"
+                    },
                     color = Color(0xFFA1A1AA),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -121,4 +125,14 @@ fun HomeView(viewModel: HomeViewModel) {
         }
         Spacer(Modifier.height(12.dp))
     }
+}
+
+private fun dayLabel(day: kotlinx.datetime.DayOfWeek, strings: net.jim.i18n.Strings): String = when (day) {
+    kotlinx.datetime.DayOfWeek.MONDAY -> strings.mondayAbbreviated
+    kotlinx.datetime.DayOfWeek.TUESDAY -> strings.tuesdayAbbreviated
+    kotlinx.datetime.DayOfWeek.WEDNESDAY -> strings.wednesdayAbbreviated
+    kotlinx.datetime.DayOfWeek.THURSDAY -> strings.thursdayAbbreviated
+    kotlinx.datetime.DayOfWeek.FRIDAY -> strings.fridayAbbreviated
+    kotlinx.datetime.DayOfWeek.SATURDAY -> strings.saturdayAbbreviated
+    kotlinx.datetime.DayOfWeek.SUNDAY -> strings.sundayAbbreviated
 }

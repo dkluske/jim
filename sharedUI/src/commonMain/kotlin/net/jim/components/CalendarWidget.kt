@@ -14,12 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 data class CalendarWidgetEntry(
-    val date: Instant,
+    val date: LocalDate,
     val hasWorkedOut: Boolean
 )
 
@@ -41,7 +39,7 @@ fun CalendarWidget(
 private fun CalendarWidgetEntry(
     value: CalendarWidgetEntry
 ) {
-    val date = value.date.toLocalDateTime(TimeZone.currentSystemDefault())
+    val date = value.date
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,

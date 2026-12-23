@@ -39,6 +39,7 @@ object TableAdapters {
         idAdapter = UuidAdapter(),
         workout_plan_part_idAdapter = UuidAdapter(),
         workout_entry_idAdapter = UuidAdapter(),
+        json_exercise_idAdapter = UuidAdapter(),
         executionAdapter = ExerciseExecutionAdapter(json = JimDatabaseManager.json)
     )
 }

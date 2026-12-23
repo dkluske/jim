@@ -9,7 +9,7 @@ import java.awt.Dimension
 fun main() = application {
     Window(
         title = "jim",
-        state = rememberWindowState(width = 400.dp, height = 700.dp),
+        state = rememberWindowState(width = 430.dp, height = 850.dp),
         onCloseRequest = ::exitApplication,
     ) {
         window.minimumSize = Dimension(350, 600)
