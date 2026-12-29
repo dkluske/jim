@@ -1,10 +1,9 @@
 package net.jim.ui.routes.workoutPlanPartRun
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -17,8 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import net.jim.data.models.WorkoutEntryExercise
 import net.jim.data.models.WorkoutPlanExercise
 import net.jim.ui.components.WorkoutCard
@@ -28,6 +25,53 @@ import net.jim.ui.components.WorkoutTag
 import kotlin.time.Clock
 
 private data class WorkoutSetInput(val weight: String, val repetitions: String)
+
+@Composable
+private fun SetInputCell(
+    value: String,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+    onValueChange: (String) -> Unit
+) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(
+        modifier = modifier.padding(end = 6.dp)
+            .then(
+                if (active) Modifier.background(Color(0xFF0B0B0C), shape)
+                    .border(1.dp, Color(0xFF38383D), shape)
+                else Modifier
+            )
+            .height(42.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        if (active) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                singleLine = true,
+                textStyle = MaterialTheme.typography.titleMedium.copy(
+                    color = Color(0xFFF4F4F5),
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                ),
+                decorationBox = { innerTextField ->
+                    Box(contentAlignment = Alignment.Center) {
+                        if (value.isEmpty()) Text("—", color = Color(0xFF55555A))
+                        innerTextField()
+                    }
+                }
+            )
+        } else {
+            Text(
+                value.ifBlank { "—" },
+                color = Color(0xFFF4F4F5),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+        }
+    }
+}
 
 @Composable
 fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
@@ -207,6 +251,35 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                 )
             }
             WorkoutSection(strings.allSets)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "#",
+                    modifier = Modifier.weight(.42f),
+                    color = Color(0xFFA1A1AA),
+                    style = MaterialTheme.typography.labelSmall
+                )
+                Box(Modifier.weight(1f).padding(end = 6.dp), contentAlignment = Alignment.Center) {
+                    Text("KG", color = Color(0xFFA1A1AA), style = MaterialTheme.typography.labelSmall)
+                }
+                Box(Modifier.weight(1f).padding(end = 6.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (strings.repetitions.startsWith("Wieder")) "WDH" else "REPS",
+                        color = Color(0xFFA1A1AA),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                Box(Modifier.weight(1.05f), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (strings.repetitions.startsWith("Wieder")) "ZULETZT" else "LAST",
+                        color = Color(0xFFA1A1AA),
+                        style = MaterialTheme.typography.labelSmall
+                    )
+                }
+                Spacer(Modifier.width(38.dp))
+            }
             repeat(setCount) { index ->
                 val exercise = current ?: return@repeat
                 val inputKey = "${exercise.id}:$index"
@@ -214,78 +287,86 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                 val nextSetIndex = completedByExercise[exercise.id] ?: 0
                 val activeSet = index == (selectedSetByExercise[exercise.id] ?: completedByExercise[exercise.id] ?: 0)
                 val canComplete = index == nextSetIndex
-                WorkoutCard(modifier = Modifier.clickable { selectedSetByExercise[exercise.id] = index }) {
-                    if (activeSet) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedTextField(
-                                value = input.weight,
-                                onValueChange = {
-                                    val updated = input.copy(weight = it)
-                                    setInputs[inputKey] = updated
-                                },
-                                modifier = Modifier.weight(1f),
-                                label = { Text(strings.weightKg) },
-                                shape = RoundedCornerShape(14.dp),
-                                singleLine = true
-                            )
-                            OutlinedTextField(
-                                value = input.repetitions,
-                                onValueChange = {
-                                    val updated = input.copy(repetitions = it)
-                                    setInputs[inputKey] = updated
-                                },
-                                modifier = Modifier.weight(1f),
-                                label = { Text(strings.repetitions) },
-                                shape = RoundedCornerShape(14.dp),
-                                singleLine = true
-                            )
-                        }
-                    } else {
+                val done = index < nextSetIndex
+                val previousSets =
+                    (previousHistory?.execution as? WorkoutEntryExercise.WeighedRepetitionExerciseExecution)?.sets.orEmpty()
+                val previousSet = previousSets.getOrNull(index)
+                val previousText = previousSet?.let { set ->
+                    "${
+                        set.weightKg?.let {
+                            if (it % 1.0 == 0.0) it.toInt().toString() else it.toString()
+                        } ?: "—"
+                    }×${set.repetitions}"
+                } ?: "—"
+                val rowShape = RoundedCornerShape(16.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth()
+                        .background(if (activeSet) Color(0xFF151709) else Color(0xFF161618), rowShape)
+                        .border(
+                            if (activeSet) 1.5.dp else 1.dp,
+                            if (activeSet) Color(0xFFC6F432) else Color(0xFF26262A),
+                            rowShape
+                        )
+                        .clickable { selectedSetByExercise[exercise.id] = index }
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(modifier = Modifier.weight(.42f), contentAlignment = Alignment.CenterStart) {
                         Text(
-                            "${input.weight.ifBlank { "-" }} kg x ${input.repetitions.ifBlank { "-" }}",
-                            color = Color(0xFFA1A1AA),
-                            style = MaterialTheme.typography.bodyMedium
+                            "${index + 1}",
+                            modifier = Modifier
+                                .background(
+                                    if (activeSet) Color(0xFFC6F432) else Color.Transparent,
+                                    RoundedCornerShape(50)
+                                )
+                                .padding(horizontal = if (activeSet) 8.dp else 5.dp, vertical = 4.dp),
+                            color = if (activeSet) Color(0xFF0B0B0C) else Color(0xFFF4F4F5),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
-                    if (activeSet && canComplete) {
-                        Spacer(Modifier.height(10.dp))
-                        Button(
-                            onClick = {
-                                val done = index + 1
-                                completedByExercise[exercise.id] = done
-                                if (done < setCount) selectedSetByExercise[exercise.id] = done
+                    SetInputCell(
+                        value = input.weight,
+                        active = activeSet,
+                        modifier = Modifier.weight(1f),
+                        onValueChange = { setInputs[inputKey] = input.copy(weight = it) }
+                    )
+                    SetInputCell(
+                        value = input.repetitions,
+                        active = activeSet,
+                        modifier = Modifier.weight(1f),
+                        onValueChange = { setInputs[inputKey] = input.copy(repetitions = it) }
+                    )
+                    Text(
+                        previousText,
+                        modifier = Modifier.weight(1.05f),
+                        color = if (activeSet) Color(0xFFC6F432) else Color(0xFFA1A1AA),
+                        style = MaterialTheme.typography.labelSmall,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        maxLines = 1
+                    )
+                    Box(
+                        modifier = Modifier.size(38.dp)
+                            .background(
+                                if (done) Color(0xFFC6F432) else if (activeSet) Color(0xFFC6F432) else Color(
+                                    0xFF1F1F22
+                                ), RoundedCornerShape(13.dp)
+                            )
+                            .clickable(enabled = canComplete) {
+                                val completed = index + 1
+                                completedByExercise[exercise.id] = completed
+                                if (completed < setCount) selectedSetByExercise[exercise.id] = completed
                                 restSeconds = 90
-                                if (done == setCount && exerciseIndex < exercises.lastIndex) exerciseIndex += 1
+                                if (completed == setCount && exerciseIndex < exercises.lastIndex) exerciseIndex += 1
                             },
-                            modifier = Modifier.fillMaxWidth().height(48.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFC6F432),
-                                contentColor = Color(0xFF0B0B0C)
-                            )
-                        ) { Text(strings.completeSet, fontWeight = FontWeight.Bold) }
-                    }
-                }
-            }
-            previousHistory?.let { history ->
-                val finishDate = history.finishTime.toLocalDateTime(TimeZone.currentSystemDefault())
-                val dateLabel = "${finishDate.day.toString().padStart(2, '0')}.${
-                    finishDate.monthNumber.toString().padStart(2, '0')
-                }.${finishDate.year}"
-                val sets =
-                    (history.execution as? WorkoutEntryExercise.WeighedRepetitionExerciseExecution)?.sets.orEmpty()
-                if (sets.isNotEmpty()) {
-                    WorkoutCard {
-                        WorkoutSection(strings.lastSession, dateLabel)
-                        Spacer(Modifier.height(10.dp))
-                        sets.forEach { set ->
-                            Text(
-                                set.weightKg?.let { "$it kg x ${set.repetitions}" }
-                                    ?: "${set.repetitions} ${strings.repetitions}",
-                                color = Color(0xFFA1A1AA),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "✓",
+                            color = if (done || activeSet) Color(0xFF0B0B0C) else Color(0xFF55555A),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
