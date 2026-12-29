@@ -3,7 +3,6 @@ package net.jim.ui.routes.workoutPlanPartRun
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -11,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import cafe.adriel.lyricist.LocalStrings
@@ -25,55 +25,39 @@ import net.jim.ui.components.WorkoutTag
 import kotlin.time.Clock
 
 private data class WorkoutSetInput(val weight: String, val repetitions: String)
+private data class EditingSetInput(val key: String, val isWeight: Boolean)
 
 @Composable
 private fun SetInputCell(
     value: String,
     active: Boolean,
     modifier: Modifier = Modifier,
-    onValueChange: (String) -> Unit
+    onClick: () -> Unit
 ) {
     val shape = MaterialTheme.shapes.extraSmall
     Box(
         modifier = modifier.padding(end = MaterialTheme.current.spacing.compact)
             .then(
-                if (active) Modifier.background(MaterialTheme.colorScheme.background, shape)
+                if (active) Modifier
+                    .background(MaterialTheme.colorScheme.background, shape)
                     .border(
                         MaterialTheme.current.sizes.borderWidth,
                         MaterialTheme.current.extendedColors.activeFieldOutline,
                         shape
                     )
+                    .clip(shape)
+                    .clickable(onClick = onClick)
                 else Modifier
             )
             .height(MaterialTheme.current.sizes.exerciseCellHeight),
         contentAlignment = Alignment.Center
     ) {
-        if (active) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.current.spacing.xs),
-                singleLine = true,
-                textStyle = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                ),
-                decorationBox = { innerTextField ->
-                    Box(contentAlignment = Alignment.Center) {
-                        if (value.isEmpty()) Text("—", color = MaterialTheme.current.extendedColors.inactiveValue)
-                        innerTextField()
-                    }
-                }
-            )
-        } else {
-            Text(
-                value.ifBlank { "—" },
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold
-            )
-        }
+        Text(
+            value.ifBlank { "?" },
+            color = if (value.isBlank()) MaterialTheme.current.extendedColors.inactiveValue else MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
 
@@ -114,6 +98,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
             }
         }
     }
+    var editingInput by remember(part.id) { mutableStateOf<EditingSetInput?>(null) }
     val current = exercises.getOrNull(exerciseIndex)
     val definition = current?.let { remember(it.jsonExerciseId) { viewModel.getExercise(it.jsonExerciseId) } }
     val previousHistory = current?.let { exercise ->
@@ -354,13 +339,13 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         value = input.weight,
                         active = activeSet,
                         modifier = Modifier.weight(1f),
-                        onValueChange = { setInputs[inputKey] = input.copy(weight = it) }
+                        onClick = { editingInput = EditingSetInput(inputKey, isWeight = true) }
                     )
                     SetInputCell(
                         value = input.repetitions,
                         active = activeSet,
                         modifier = Modifier.weight(1f),
-                        onValueChange = { setInputs[inputKey] = input.copy(repetitions = it) }
+                        onClick = { editingInput = EditingSetInput(inputKey, isWeight = false) }
                     )
                     Text(
                         previousText,
@@ -393,6 +378,19 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         )
                     }
                 }
+            }
+            editingInput?.let { target ->
+                val editedSet = setInputs[target.key] ?: WorkoutSetInput("", "")
+                SetInputDialog(
+                    title = if (target.isWeight) strings.weightKg else strings.repetitions,
+                    value = if (target.isWeight) editedSet.weight else editedSet.repetitions,
+                    isWeight = target.isWeight,
+                    onValueChange = { value ->
+                        setInputs[target.key] = if (target.isWeight) editedSet.copy(weight = value)
+                        else editedSet.copy(repetitions = value)
+                    },
+                    onDismiss = { editingInput = null }
+                )
             }
         }
         Spacer(Modifier.height(MaterialTheme.current.spacing.md))
