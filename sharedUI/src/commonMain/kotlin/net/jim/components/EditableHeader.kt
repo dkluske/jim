@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.unit.dp
+import net.jim.theme.current
 
 @Composable
 fun EditableHeader(
@@ -56,10 +56,10 @@ fun EditableHeader(
                     }
                 },
                 contentPadding = TextFieldDefaults.contentPaddingWithoutLabel(
-                    top = 12.dp,
-                    bottom = 12.dp,
-                    start = 8.dp,
-                    end = 8.dp,
+                    top = MaterialTheme.current.spacing.md,
+                    bottom = MaterialTheme.current.spacing.md,
+                    start = MaterialTheme.current.spacing.sm,
+                    end = MaterialTheme.current.spacing.sm,
                 ),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color.Transparent,
@@ -72,7 +72,8 @@ fun EditableHeader(
                     errorContainerColor = Color.Transparent,
                 ),
                 textStyle = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).heightIn(min = 20.dp)
+                modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
+                    .heightIn(min = MaterialTheme.current.spacing.screenHorizontal)
                     .onKeyEvent { event ->
                         if (event.key == Key.Enter) {
                             onDone()
@@ -84,7 +85,7 @@ fun EditableHeader(
             )
         } else {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = MaterialTheme.current.spacing.sm),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {

@@ -7,12 +7,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.DayOfWeek
 import net.jim.data.models.Identifier
 import net.jim.data.models.WorkoutPlan
 import net.jim.data.models.WorkoutPlanPart
+import net.jim.theme.current
 import net.jim.ui.WorkoutPlanPartRoute
 import net.jim.ui.components.WorkoutCard
 import net.jim.ui.components.WorkoutPage
@@ -120,9 +120,12 @@ fun WorkoutPlanView(
             if (viewModel.getWorkoutPlanByIdOrNull(workoutPlan.value.id()) != null) {
                 OutlinedButton(
                     onClick = { showDeleteConfirmation = true },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)
+                    modifier = Modifier.fillMaxWidth().padding(
+                        horizontal = MaterialTheme.current.spacing.screenHorizontal,
+                        vertical = MaterialTheme.current.spacing.md
+                    )
                 ) {
-                    Text(strings.deleteWorkoutPlan, color = androidx.compose.ui.graphics.Color(0xFFFF8A8A))
+                    Text(strings.deleteWorkoutPlan, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
@@ -138,7 +141,7 @@ fun WorkoutPlanView(
             planName,
             { planName = it },
             modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+            shape = MaterialTheme.current.extraShapes.innerTile,
             singleLine = true
         )
         WorkoutSection(strings.weeklyOverview)
@@ -150,10 +153,13 @@ fun WorkoutPlanView(
                         workoutPlan.value.parts().size.toString()
                     )
                 } · ${strings.restDays.replace("%d", (7 - workoutPlan.value.parts().size).toString())}",
-                color = androidx.compose.ui.graphics.Color(0xFFA1A1AA)
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Spacer(Modifier.height(MaterialTheme.current.spacing.lg))
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)
+            ) {
                 workoutPlan.value.parts().forEach { part ->
                     WorkoutTag(
                         if (part.isFlexible) "${part.name} · ${part.quantity}×/${strings.perWeek}"
@@ -164,10 +170,10 @@ fun WorkoutPlanView(
                     )
                 }
             }
-            Spacer(Modifier.height(18.dp)); WorkoutSection(strings.flexibleWeek)
+            Spacer(Modifier.height(MaterialTheme.current.spacing.cardPadding)); WorkoutSection(strings.flexibleWeek)
             Text(
                 strings.flexibleWeekDescription,
-                color = androidx.compose.ui.graphics.Color(0xFFA1A1AA),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall
             )
         }
@@ -181,17 +187,17 @@ fun WorkoutPlanView(
                             style = MaterialTheme.typography.titleMedium
                         ); Text(
                         strings.exercisesCount.replace("%d", part.exercises.size.toString()),
-                        color = androidx.compose.ui.graphics.Color(0xFFA1A1AA)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     ); Text(
                         if (part.isFlexible) "${part.quantity}× ${strings.perWeek}" else part.fixedDays.sortedBy { it.ordinal }
                             .joinToString { dayLabel(it, strings) },
-                        color = androidx.compose.ui.graphics.Color(0xFFA1A1AA),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall
                     )
                     }
                     WorkoutTag("${index + 1}", true)
                 }
-                Spacer(Modifier.height(12.dp)); OutlinedButton(onClick = {
+                Spacer(Modifier.height(MaterialTheme.current.spacing.md)); OutlinedButton(onClick = {
                 val plan = workoutPlan.value
                 viewModel.saveWorkoutPlan(plan.name(planName).build())
                 viewModel.saveWorkoutPlanParts(plan.parts())
@@ -210,7 +216,7 @@ fun WorkoutPlanView(
                 workoutPlanIdentifier = Identifier(plan.id(), plan.name())
             )
         }, modifier = Modifier.fillMaxWidth()) { Text("+ ${strings.addTrainingDay}") }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(MaterialTheme.current.spacing.md))
     }
 
     if (showDeleteConfirmation) {
@@ -222,7 +228,7 @@ fun WorkoutPlanView(
                 androidx.compose.material3.TextButton(onClick = {
                     viewModel.deleteWorkoutPlan(workoutPlan.value.id())
                     viewModel.root.navStack.value.remove(viewModel.routeOrigin)
-                }) { Text(strings.deleteWorkoutPlan, color = androidx.compose.ui.graphics.Color(0xFFFF8A8A)) }
+                }) { Text(strings.deleteWorkoutPlan, color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = { showDeleteConfirmation = false }) {

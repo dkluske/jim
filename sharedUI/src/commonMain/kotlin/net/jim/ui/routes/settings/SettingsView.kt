@@ -5,11 +5,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
+import net.jim.theme.current
 import net.jim.ui.SettingsRoute
 import net.jim.ui.components.MainRouteScaffold
 
@@ -23,7 +24,7 @@ fun SettingsView(
         selected = SettingsRoute
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(MaterialTheme.current.spacing.sm),
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
@@ -41,7 +42,7 @@ fun SettingsView(
             }
         }
         Row(
-            modifier = Modifier.fillMaxSize().padding(8.dp)
+            modifier = Modifier.fillMaxSize().padding(MaterialTheme.current.spacing.sm)
         ) {
             // TODO: nice settings content
         }

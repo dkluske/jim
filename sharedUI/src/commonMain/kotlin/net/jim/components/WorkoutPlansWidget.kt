@@ -2,17 +2,16 @@ package net.jim.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import net.jim.components.utils.ListWrapper
 import net.jim.data.models.Identifier
 import net.jim.data.models.JsonExerciseType
+import net.jim.theme.current
 import kotlin.uuid.Uuid
 
 data class WorkoutWidgetPlan(
@@ -87,7 +86,7 @@ fun WorkoutPlansWidget(
         ) {
             plans.forEach { plan ->
                 Column(
-                    modifier = Modifier.padding(8.dp)
+                    modifier = Modifier.padding(MaterialTheme.current.spacing.sm)
                 ) {
                     Card {
                         ListItem(
@@ -143,8 +142,8 @@ fun WorkoutPlansWidget(
                                             contentColor = MaterialTheme.colorScheme.onPrimary,
                                             containerColor = MaterialTheme.colorScheme.primary
                                         ),
-                                        modifier = Modifier.padding(8.dp),
-                                        shape = RoundedCornerShape(8.dp)
+                                        modifier = Modifier.padding(MaterialTheme.current.spacing.sm),
+                                        shape = MaterialTheme.current.extraShapes.compact
                                     ) {
                                         Text(
                                             text = LocalStrings.current.startButton,

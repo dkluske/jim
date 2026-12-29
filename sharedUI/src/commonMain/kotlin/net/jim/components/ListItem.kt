@@ -6,12 +6,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import net.jim.theme.current
 
 @Composable
 fun ListItem(
@@ -21,11 +20,11 @@ fun ListItem(
 ) {
     Box(
         modifier = Modifier.fillMaxWidth()
-            .padding(8.dp)
+            .padding(MaterialTheme.current.spacing.sm)
             .border(
-                width = 1.dp,
+                width = MaterialTheme.current.sizes.borderWidth,
                 color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(8.dp)
+                shape = MaterialTheme.current.extraShapes.compact
             ).then(
                 if (onClick != null) {
                     Modifier.clickable(onClick = onClick)
@@ -35,7 +34,7 @@ fun ListItem(
             )
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(MaterialTheme.current.spacing.sm),
             contentAlignment = contentAlignment
         ) {
             content()

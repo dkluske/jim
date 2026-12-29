@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import net.jim.theme.current
 
 data class CalendarWidgetEntry(
     val date: LocalDate,
@@ -49,11 +49,11 @@ private fun CalendarWidgetEntry(
             } else {
                 Color.Transparent
             },
-            shape = RoundedCornerShape(8.dp)
-        ).padding(start = 12.dp, end = 12.dp)
+            shape = MaterialTheme.current.extraShapes.compact
+        ).padding(start = MaterialTheme.current.spacing.md, end = MaterialTheme.current.spacing.md)
     ) {
         Row(
-            modifier = Modifier.padding(top = 0.dp, bottom = 8.dp),
+            modifier = Modifier.padding(top = 0.dp, bottom = MaterialTheme.current.spacing.sm),
         ) {
             Text(
                 text = date.dayOfWeek.toAbbreviatedString(),
@@ -66,7 +66,7 @@ private fun CalendarWidgetEntry(
             )
         }
         Row(
-            modifier = Modifier.padding(top = 8.dp, bottom = 0.dp),
+            modifier = Modifier.padding(top = MaterialTheme.current.spacing.sm, bottom = 0.dp),
         ) {
             Text(
                 text = date.day.toString(),

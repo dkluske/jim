@@ -12,11 +12,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import net.jim.components.ListItem
 import net.jim.data.models.Identifier
 import net.jim.data.models.WorkoutPlanPart
+import net.jim.theme.current
 import net.jim.ui.WorkoutPlanPartRunRoute
 
 @Composable
@@ -28,7 +28,10 @@ fun WorkoutPlanPartSelectionBottomSheet(viewModel: WorkoutPlanPartSelectionBotto
         parts.addAll(viewModel.getPlanParts())
     }
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.current.spacing.lg)
+            .padding(bottom = MaterialTheme.current.spacing.lg)
+    ) {
         Text(viewModel.workoutPlanIdentifier.name, style = MaterialTheme.typography.titleLarge)
         if (parts.isEmpty()) {
             ListItem { Text(strings.noWorkoutPlanParts, style = MaterialTheme.typography.bodyLarge) }

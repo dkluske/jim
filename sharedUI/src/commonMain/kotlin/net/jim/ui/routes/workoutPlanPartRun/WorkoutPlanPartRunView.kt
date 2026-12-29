@@ -13,11 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.coroutines.delay
 import net.jim.data.models.WorkoutEntryExercise
 import net.jim.data.models.WorkoutPlanExercise
+import net.jim.theme.current
 import net.jim.ui.components.WorkoutCard
 import net.jim.ui.components.WorkoutPage
 import net.jim.ui.components.WorkoutSection
@@ -33,31 +33,35 @@ private fun SetInputCell(
     modifier: Modifier = Modifier,
     onValueChange: (String) -> Unit
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = MaterialTheme.shapes.extraSmall
     Box(
-        modifier = modifier.padding(end = 6.dp)
+        modifier = modifier.padding(end = MaterialTheme.current.spacing.compact)
             .then(
-                if (active) Modifier.background(Color(0xFF0B0B0C), shape)
-                    .border(1.dp, Color(0xFF38383D), shape)
+                if (active) Modifier.background(MaterialTheme.colorScheme.background, shape)
+                    .border(
+                        MaterialTheme.current.sizes.borderWidth,
+                        MaterialTheme.current.extendedColors.activeFieldOutline,
+                        shape
+                    )
                 else Modifier
             )
-            .height(42.dp),
+            .height(MaterialTheme.current.sizes.exerciseCellHeight),
         contentAlignment = Alignment.Center
     ) {
         if (active) {
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.current.spacing.xs),
                 singleLine = true,
                 textStyle = MaterialTheme.typography.titleMedium.copy(
-                    color = Color(0xFFF4F4F5),
+                    color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 ),
                 decorationBox = { innerTextField ->
                     Box(contentAlignment = Alignment.Center) {
-                        if (value.isEmpty()) Text("—", color = Color(0xFF55555A))
+                        if (value.isEmpty()) Text("—", color = MaterialTheme.current.extendedColors.inactiveValue)
                         innerTextField()
                     }
                 }
@@ -65,7 +69,7 @@ private fun SetInputCell(
         } else {
             Text(
                 value.ifBlank { "—" },
-                color = Color(0xFFF4F4F5),
+                color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.SemiBold
             )
@@ -133,9 +137,12 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
             .replace("%2\$d", completedSets.toString()).replace("%3\$d", totalSets.toString()),
         action = strings.stop,
         bottomBar = {
-            Surface(color = Color(0xFF0B0B0C)) {
+            Surface(color = MaterialTheme.colorScheme.background) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)
+                    modifier = Modifier.fillMaxWidth().padding(
+                        horizontal = MaterialTheme.current.spacing.screenHorizontal,
+                        vertical = MaterialTheme.current.spacing.compact
+                    )
                 ) {
                     if (exercises.isNotEmpty()) {
                         Row(
@@ -148,24 +155,25 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                                     Icon(
                                         Icons.AutoMirrored.Filled.ArrowBack,
                                         contentDescription = strings.previous,
-                                        tint = Color(0xFFC6F432)
+                                        tint = MaterialTheme.colorScheme.primary
                                     )
                                 }
                             } else {
-                                Spacer(Modifier.size(48.dp))
+                                Spacer(Modifier.size(MaterialTheme.current.sizes.stepperButton))
                             }
                             Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (restSeconds > 0) MaterialTheme.colorScheme.primary else Color(0xFF26262A)
+                                shape = MaterialTheme.current.extraShapes.innerTile,
+                                color = if (restSeconds > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
                             ) {
                                 Text(
                                     "${(restSeconds / 60).toString().padStart(2, '0')}:${
                                         (restSeconds % 60).toString().padStart(2, '0')
                                     }",
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                    color = if (restSeconds > 0) MaterialTheme.colorScheme.onPrimary else Color(
-                                        0xFFA1A1AA
+                                    modifier = Modifier.padding(
+                                        horizontal = MaterialTheme.current.spacing.lg,
+                                        vertical = MaterialTheme.current.spacing.sm
                                     ),
+                                    color = if (restSeconds > 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -177,9 +185,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowForward,
                                     contentDescription = strings.nextExercise,
-                                    tint = if (exerciseIndex < exercises.lastIndex) Color(0xFFC6F432) else Color(
-                                        0xFF55555A
-                                    )
+                                    tint = if (exerciseIndex < exercises.lastIndex) MaterialTheme.colorScheme.primary else MaterialTheme.current.extendedColors.inactiveValue
                                 )
                             }
                         }
@@ -187,7 +193,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                 }
             }
         },
-        verticalSpacing = 8.dp,
+        verticalSpacing = MaterialTheme.current.spacing.sm,
         onAction = {
             val executions = exercises.associate { exercise ->
                 val completed = completedByExercise[exercise.id] ?: 0
@@ -209,17 +215,17 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
         onBack = { viewModel.root.navStack.value.remove(viewModel.routeOrigin) }
     ) {
         if (exercises.isEmpty()) {
-            WorkoutCard { Text(strings.noExercisesInWorkout, color = Color(0xFFA1A1AA)) }
+            WorkoutCard { Text(strings.noExercisesInWorkout, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         } else {
             LinearProgressIndicator(
                 progress = { if (totalSets == 0) 0f else completedSets.toFloat() / totalSets },
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFC6F432),
-                trackColor = Color(0xFF26262A)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
             )
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)
             ) {
                 exercises.forEachIndexed { index, exercise ->
                     val exerciseName =
@@ -229,8 +235,8 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         onClick = { exerciseIndex = index },
                         label = { Text("${index + 1}  $exerciseName", maxLines = 1) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFC6F432),
-                            selectedLabelColor = Color(0xFF0B0B0C)
+                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                            selectedLabelColor = MaterialTheme.colorScheme.background
                         )
                     )
                 }
@@ -242,7 +248,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(definition?.category?.name.orEmpty(), color = Color(0xFFA1A1AA))
+                    Text(definition?.category?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 WorkoutTag(
                     strings.exerciseNumber.replace("%1\$d", (exerciseIndex + 1).toString())
@@ -252,33 +258,43 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
             }
             WorkoutSection(strings.allSets)
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = MaterialTheme.current.spacing.cardGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     "#",
                     modifier = Modifier.weight(.42f),
-                    color = Color(0xFFA1A1AA),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelSmall
                 )
-                Box(Modifier.weight(1f).padding(end = 6.dp), contentAlignment = Alignment.Center) {
-                    Text("KG", color = Color(0xFFA1A1AA), style = MaterialTheme.typography.labelSmall)
+                Box(
+                    Modifier.weight(1f).padding(end = MaterialTheme.current.spacing.compact),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        "KG",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall
+                    )
                 }
-                Box(Modifier.weight(1f).padding(end = 6.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier.weight(1f).padding(end = MaterialTheme.current.spacing.compact),
+                    contentAlignment = Alignment.Center
+                ) {
                     Text(
                         if (strings.repetitions.startsWith("Wieder")) "WDH" else "REPS",
-                        color = Color(0xFFA1A1AA),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
                 Box(Modifier.weight(1.05f), contentAlignment = Alignment.Center) {
                     Text(
                         if (strings.repetitions.startsWith("Wieder")) "ZULETZT" else "LAST",
-                        color = Color(0xFFA1A1AA),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall
                     )
                 }
-                Spacer(Modifier.width(38.dp))
+                Spacer(Modifier.width(MaterialTheme.current.sizes.exerciseSetControl))
             }
             repeat(setCount) { index ->
                 val exercise = current ?: return@repeat
@@ -298,17 +314,23 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         } ?: "—"
                     }×${set.repetitions}"
                 } ?: "—"
-                val rowShape = RoundedCornerShape(16.dp)
+                val rowShape = MaterialTheme.shapes.small
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .background(if (activeSet) Color(0xFF151709) else Color(0xFF161618), rowShape)
+                        .background(
+                            if (activeSet) MaterialTheme.current.extendedColors.activeSetContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                            rowShape
+                        )
                         .border(
-                            if (activeSet) 1.5.dp else 1.dp,
-                            if (activeSet) Color(0xFFC6F432) else Color(0xFF26262A),
+                            if (activeSet) MaterialTheme.current.sizes.activeBorderWidth else MaterialTheme.current.sizes.borderWidth,
+                            if (activeSet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
                             rowShape
                         )
                         .clickable { selectedSetByExercise[exercise.id] = index }
-                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                        .padding(
+                            horizontal = MaterialTheme.current.spacing.cardGap,
+                            vertical = MaterialTheme.current.spacing.rowInset
+                        ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(modifier = Modifier.weight(.42f), contentAlignment = Alignment.CenterStart) {
@@ -316,11 +338,14 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                             "${index + 1}",
                             modifier = Modifier
                                 .background(
-                                    if (activeSet) Color(0xFFC6F432) else Color.Transparent,
+                                    if (activeSet) MaterialTheme.colorScheme.primary else Color.Transparent,
                                     RoundedCornerShape(50)
                                 )
-                                .padding(horizontal = if (activeSet) 8.dp else 5.dp, vertical = 4.dp),
-                            color = if (activeSet) Color(0xFF0B0B0C) else Color(0xFFF4F4F5),
+                                .padding(
+                                    horizontal = if (activeSet) MaterialTheme.current.spacing.sm else MaterialTheme.current.spacing.tight,
+                                    vertical = MaterialTheme.current.spacing.xs
+                                ),
+                            color = if (activeSet) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -340,17 +365,16 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                     Text(
                         previousText,
                         modifier = Modifier.weight(1.05f),
-                        color = if (activeSet) Color(0xFFC6F432) else Color(0xFFA1A1AA),
+                        color = if (activeSet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelSmall,
                         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         maxLines = 1
                     )
                     Box(
-                        modifier = Modifier.size(38.dp)
+                        modifier = Modifier.size(MaterialTheme.current.sizes.exerciseSetControl)
                             .background(
-                                if (done) Color(0xFFC6F432) else if (activeSet) Color(0xFFC6F432) else Color(
-                                    0xFF1F1F22
-                                ), RoundedCornerShape(13.dp)
+                                if (done) MaterialTheme.colorScheme.primary else if (activeSet) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                MaterialTheme.current.extraShapes.segmentedControl
                             )
                             .clickable(enabled = canComplete) {
                                 val completed = index + 1
@@ -363,7 +387,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                     ) {
                         Text(
                             "✓",
-                            color = if (done || activeSet) Color(0xFF0B0B0C) else Color(0xFF55555A),
+                            color = if (done || activeSet) MaterialTheme.colorScheme.background else MaterialTheme.current.extendedColors.inactiveValue,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -371,6 +395,6 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(MaterialTheme.current.spacing.md))
     }
 }

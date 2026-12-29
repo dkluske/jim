@@ -2,14 +2,11 @@ package net.jim.ui.routes.workoutPlan.workoutPlanPart
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import cafe.adriel.lyricist.LocalStrings
@@ -18,6 +15,7 @@ import kotlinx.datetime.DayOfWeek
 import net.jim.data.models.JsonExerciseType
 import net.jim.data.models.WorkoutPlanExercise
 import net.jim.data.models.WorkoutPlanPart
+import net.jim.theme.current
 import net.jim.ui.components.*
 import kotlin.uuid.Uuid
 
@@ -59,7 +57,7 @@ fun WorkoutPlanPartView(viewModel: WorkoutPlanPartViewModel) {
             name,
             { name = it },
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(14.dp),
+            shape = MaterialTheme.current.extraShapes.innerTile,
             singleLine = true
         )
         WorkoutSection(strings.trainingDaySchedule)
@@ -81,16 +79,20 @@ fun WorkoutPlanPartView(viewModel: WorkoutPlanPartViewModel) {
                         Text(
                             "$frequency×",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = Color(0xFFC6F432),
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
-                        Text(strings.perWeek, color = Color(0xFFA1A1AA), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            strings.perWeek,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     TextButton(onClick = { frequency = (frequency + 1).coerceAtMost(7) }) { Text("+") }
                 }
                 Text(
                     strings.flexibleWeekDescription,
-                    color = Color(0xFFA1A1AA),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             } else {
@@ -106,7 +108,10 @@ fun WorkoutPlanPartView(viewModel: WorkoutPlanPartViewModel) {
                 )
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.cardGap)
+        ) {
             ExerciseSummaryMetric(
                 value = exercises.size.toString(),
                 label = strings.exercises,
@@ -141,9 +146,12 @@ fun WorkoutPlanPartView(viewModel: WorkoutPlanPartViewModel) {
         }
         Button(
             onClick = { showExerciseSearch = true },
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(15.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1F1F22), contentColor = Color(0xFFC6F432))
+            modifier = Modifier.fillMaxWidth().height(MaterialTheme.current.sizes.buttonMedium),
+            shape = MaterialTheme.current.extraShapes.actionButton,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.primary
+            )
         ) { Text("+ ${strings.addExercise}") }
 
         if (showExerciseSearch) {
@@ -165,7 +173,7 @@ fun WorkoutPlanPartView(viewModel: WorkoutPlanPartViewModel) {
                 }
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(MaterialTheme.current.spacing.md))
     }
 }
 
@@ -176,9 +184,9 @@ private fun ExerciseSummaryMetric(value: String, label: String, modifier: Modifi
             value,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = Color(0xFFC6F432)
+            color = MaterialTheme.colorScheme.primary
         )
-        Text(label, style = MaterialTheme.typography.bodySmall, color = Color(0xFFA1A1AA))
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -203,12 +211,16 @@ private fun ExercisePlanCard(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(exerciseName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(metadata, color = Color(0xFFA1A1AA), style = MaterialTheme.typography.bodySmall)
+                Text(
+                    metadata,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
-            TextButton(onClick = onRemove) { Text(strings.removeExercise, color = Color(0xFFFF8A8A)) }
+            TextButton(onClick = onRemove) { Text(strings.removeExercise, color = MaterialTheme.colorScheme.error) }
         }
-        Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(MaterialTheme.current.spacing.cardGap))
+        Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.cardGap)) {
             OutlinedTextField(
                 value = setsText,
                 onValueChange = { input ->
@@ -226,7 +238,7 @@ private fun ExercisePlanCard(
                 modifier = Modifier.weight(1f),
                 label = { Text(strings.setsLabel) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.extraSmall
             )
             OutlinedTextField(
                 value = repsText,
@@ -246,7 +258,7 @@ private fun ExercisePlanCard(
                 modifier = Modifier.weight(1f),
                 label = { Text(strings.repsLabel) },
                 singleLine = true,
-                shape = RoundedCornerShape(12.dp)
+                shape = MaterialTheme.shapes.extraSmall
             )
         }
     }
@@ -271,21 +283,24 @@ private fun ExerciseSearchModal(
     LaunchedEffect(Unit) { sheetState.expand() }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
+        Column(
+            Modifier.fillMaxWidth().fillMaxHeight().padding(horizontal = MaterialTheme.current.spacing.screenHorizontal)
+                .padding(bottom = MaterialTheme.current.spacing.screenHorizontal)
+        ) {
             Text(strings.chooseExercise, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(MaterialTheme.current.spacing.cardPaddingCompact))
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(strings.searchExercisesHint) },
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp)
+                shape = MaterialTheme.current.extraShapes.innerTile
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(MaterialTheme.current.spacing.md))
             LazyColumn(
                 modifier = Modifier.fillMaxWidth().weight(1f),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)
             ) {
                 items(results.itemCount) { index ->
                     results[index]?.let { result ->
@@ -295,7 +310,7 @@ private fun ExerciseSearchModal(
                                     Text(result.name, fontWeight = FontWeight.SemiBold)
                                     Text(
                                         "${result.category.name} · ${result.level.name}",
-                                        color = Color(0xFFA1A1AA),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
@@ -305,14 +320,14 @@ private fun ExerciseSearchModal(
                     }
                 }
                 if (results.loadState.append is LoadState.Loading) {
-                    item { CircularProgressIndicator(modifier = Modifier.padding(12.dp)) }
+                    item { CircularProgressIndicator(modifier = Modifier.padding(MaterialTheme.current.spacing.md)) }
                 }
                 if (results.itemCount == 0 && results.loadState.refresh is LoadState.NotLoading) {
                     item {
                         Text(
                             strings.noExerciseResults,
-                            modifier = Modifier.padding(12.dp),
-                            color = Color(0xFFA1A1AA)
+                            modifier = Modifier.padding(MaterialTheme.current.spacing.md),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

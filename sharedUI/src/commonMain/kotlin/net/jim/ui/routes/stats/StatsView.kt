@@ -4,11 +4,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
+import net.jim.theme.current
 import net.jim.ui.StatsRoute
 import net.jim.ui.components.MainRouteScaffold
 
@@ -22,14 +23,14 @@ fun StatsView(
         selected = StatsRoute
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp)
+            modifier = Modifier.fillMaxWidth().padding(MaterialTheme.current.spacing.sm)
         ) {
             Text(
                 text = strings.stats
             )
         }
         Row(
-            modifier = Modifier.fillMaxSize().padding(8.dp)
+            modifier = Modifier.fillMaxSize().padding(MaterialTheme.current.spacing.sm)
         ) {
             // TODO: some nice charts
         }

@@ -22,6 +22,9 @@ data class ExtraShapes(
     val circle: Shape = CircleShape,
     val innerField: RoundedCornerShape = RoundedCornerShape(18.dp),
     val innerTile: RoundedCornerShape = RoundedCornerShape(14.dp),
+    val segmentedControl: RoundedCornerShape = RoundedCornerShape(13.dp),
+    val actionButton: RoundedCornerShape = RoundedCornerShape(15.dp),
+    val compact: RoundedCornerShape = RoundedCornerShape(8.dp),
     val sheet: RoundedCornerShape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
 )
 
@@ -42,6 +45,10 @@ data class Spacing(
     val cardGap: Dp = 10.dp,
     val sectionGap: Dp = 22.dp,
     val bottomBarBottom: Dp = 28.dp,
+    val tight: Dp = 5.dp,
+    val compact: Dp = 6.dp,
+    val rowInset: Dp = 7.dp,
+    val buttonInset: Dp = 9.dp,
 )
 
 @Immutable
@@ -56,4 +63,10 @@ data class Sizes(
     val progressHeight: Dp = 4.dp,
     val iconSmall: Dp = 16.dp,
     val iconMedium: Dp = 20.dp,
+    val exerciseCellHeight: Dp = 42.dp,
+    val exerciseSetControl: Dp = 38.dp,
+    val exerciseCardWidth: Dp = 280.dp,
+    val blurRadius: Dp = 14.dp,
+    val borderWidth: Dp = 1.dp,
+    val activeBorderWidth: Dp = 1.5.dp,
 )

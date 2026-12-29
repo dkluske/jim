@@ -8,7 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import net.jim.theme.current
 
 @Composable
 fun Badge(
@@ -16,7 +16,7 @@ fun Badge(
 ) {
     Box(
         modifier = Modifier.border(
-            width = 1.dp,
+            width = MaterialTheme.current.sizes.borderWidth,
             color = MaterialTheme.colorScheme.primary,
             shape = RoundedCornerShape(percent = 50)
         ).background(

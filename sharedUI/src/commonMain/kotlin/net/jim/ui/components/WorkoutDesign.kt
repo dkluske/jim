@@ -5,7 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -21,15 +20,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import net.jim.Root
+import net.jim.theme.Spacing
+import net.jim.theme.current
 import net.jim.ui.HomeRoute
 import net.jim.ui.Route
 import net.jim.ui.SettingsRoute
 import net.jim.ui.StatsRoute
 
-private val Lime = Color(0xFFC6F432)
-private val Panel = Color(0xFF161618)
-private val PanelRaised = Color(0xFF1F1F22)
-private val Muted = Color(0xFFA1A1AA)
 
 @Composable
 fun WorkoutPage(
@@ -39,42 +36,61 @@ fun WorkoutPage(
     onBack: (() -> Unit)? = null,
     onAction: () -> Unit = {},
     bottomBar: @Composable (() -> Unit)? = null,
-    verticalSpacing: Dp = 18.dp,
+    verticalSpacing: Dp = Spacing().cardPadding,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = Color(0xFF0B0B0C),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = { bottomBar?.invoke() }) { scaffoldPadding ->
-        Column(Modifier.fillMaxSize().background(Color(0xFF0B0B0C)).padding(scaffoldPadding)) {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(scaffoldPadding)) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                Modifier.fillMaxWidth().padding(
+                    horizontal = MaterialTheme.current.spacing.screenHorizontal,
+                    vertical = MaterialTheme.current.spacing.cardPaddingCompact
+                ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onBack != null) OutlinedButton(
                     onClick = onBack,
-                    shape = RoundedCornerShape(24.dp),
-                    contentPadding = PaddingValues(horizontal = 15.dp, vertical = 9.dp)
+                    shape = MaterialTheme.shapes.large,
+                    contentPadding = PaddingValues(
+                        horizontal = 1.dp,
+                        vertical = MaterialTheme.current.spacing.buttonInset
+                    )
                 ) { Text("‹", fontSize = androidx.compose.ui.unit.TextUnit.Unspecified) }
-                Column(Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else 12.dp)) {
+                Column(
+                    Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else MaterialTheme.current.spacing.md)
+                ) {
                     Text(
                         title,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFFF4F4F5)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Muted)
+                    if (subtitle != null) Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 if (action != null) Button(
                     onClick = onAction,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Color(0xFF0B0B0C)),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 9.dp)
+                    shape = MaterialTheme.shapes.large,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.background
+                    ),
+                    contentPadding = PaddingValues(
+                        horizontal = MaterialTheme.current.spacing.cardPadding,
+                        vertical = MaterialTheme.current.spacing.buttonInset
+                    )
                 ) { Text(action, fontWeight = FontWeight.SemiBold) }
             }
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(horizontal = MaterialTheme.current.spacing.screenHorizontal),
                 verticalArrangement = Arrangement.spacedBy(verticalSpacing),
                 content = content
             )
@@ -86,35 +102,36 @@ fun WorkoutPage(
 fun PrimaryNavigationBar(root: Root, selected: Route.MainRoute? = null) {
     val strings = LocalStrings.current
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth()
+            .padding(start = MaterialTheme.current.spacing.lg, bottom = MaterialTheme.current.spacing.lg),
         horizontalArrangement = Arrangement.Start
     ) {
         Row(
             modifier = Modifier
-                .background(Color(0xFF1F1F22), CircleShape)
-                .border(1.dp, Color(0xFF3A3A40), CircleShape)
-                .padding(horizontal = 4.dp, vertical = 2.dp),
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                .border(MaterialTheme.current.sizes.borderWidth, MaterialTheme.colorScheme.outline, CircleShape)
+                .padding(horizontal = MaterialTheme.current.spacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = { root.navStack.value += HomeRoute }) {
                 Icon(
                     Icons.Filled.Home,
                     contentDescription = strings.home,
-                    tint = if (selected == HomeRoute) Lime else Color(0xFFF4F4F5)
+                    tint = if (selected == HomeRoute) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
             IconButton(onClick = { root.navStack.value += StatsRoute }) {
                 Icon(
                     Icons.Filled.Info,
                     contentDescription = strings.stats,
-                    tint = if (selected == StatsRoute) Lime else Color(0xFFF4F4F5)
+                    tint = if (selected == StatsRoute) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
             IconButton(onClick = { root.navStack.value += SettingsRoute }) {
                 Icon(
                     Icons.Filled.Settings,
                     contentDescription = strings.settings,
-                    tint = if (selected == SettingsRoute) Lime else Color(0xFFF4F4F5)
+                    tint = if (selected == SettingsRoute) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                 )
             }
         }
@@ -132,18 +149,26 @@ fun WorkoutSection(title: String, trailing: String? = null) {
             title.uppercase(),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.Bold,
-            color = Muted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified
         )
-        if (trailing != null) Text(trailing, style = MaterialTheme.typography.labelSmall, color = Lime)
+        if (trailing != null) Text(
+            trailing,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary
+        )
     }
 }
 
 @Composable
 fun WorkoutCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp))
-            .border(1.dp, Color(0xFF26262A), RoundedCornerShape(20.dp)).padding(16.dp), content = content
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.medium)
+            .border(
+                MaterialTheme.current.sizes.borderWidth,
+                MaterialTheme.colorScheme.surfaceContainerHighest,
+                MaterialTheme.shapes.medium
+            ).padding(MaterialTheme.current.spacing.lg), content = content
     )
 }
 
@@ -151,9 +176,15 @@ fun WorkoutCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 fun WorkoutTag(text: String, active: Boolean = false) {
     Text(
         text,
-        modifier = Modifier.background(if (active) Lime.copy(alpha = .14f) else PanelRaised, RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-        color = if (active) Lime else Muted,
+        modifier = Modifier.background(
+            if (active) MaterialTheme.colorScheme.primary.copy(alpha = .14f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.current.extraShapes.pill
+        )
+            .padding(
+                horizontal = MaterialTheme.current.spacing.cardGap,
+                vertical = MaterialTheme.current.spacing.compact
+            ),
+        color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.SemiBold
     )
@@ -169,8 +200,9 @@ fun SegmentedButtonGroup(
     modifier: Modifier = Modifier
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().background(Color(0xFF0B0B0C), RoundedCornerShape(16.dp)).padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+        modifier = modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background, MaterialTheme.shapes.small)
+            .padding(MaterialTheme.current.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.xs)
     ) {
         labels.forEachIndexed { index, label ->
             val selected = index in selectedIndices
@@ -184,14 +216,14 @@ fun SegmentedButtonGroup(
                 },
                 enabled = enabled,
                 modifier = Modifier.weight(1f).defaultMinSize(minWidth = 0.dp),
-                shape = RoundedCornerShape(13.dp),
+                shape = MaterialTheme.current.extraShapes.segmentedControl,
                 colors = ButtonDefaults.textButtonColors(
-                    containerColor = if (selected) Lime else Color.Transparent,
-                    contentColor = if (selected) Color(0xFF0B0B0C) else Color(0xFFF4F4F5),
-                    disabledContainerColor = if (selected) Lime else Color.Transparent,
-                    disabledContentColor = if (selected) Color(0xFF0B0B0C) else Color(0xFFA1A1AA)
+                    containerColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                    contentColor = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+                    disabledContainerColor = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                    disabledContentColor = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                contentPadding = PaddingValues(horizontal = 1.dp, vertical = 10.dp)
+                contentPadding = PaddingValues(horizontal = 1.dp, vertical = MaterialTheme.current.spacing.cardGap)
             ) {
                 Text(
                     label,

@@ -69,4 +69,7 @@ internal val JimDarkColorScheme: ColorScheme = darkColorScheme(
 data class ExtendedColors(
     val accentContainerBorder: Color = JimPalette.LimeContainerBorder,
     val onSurfaceDim: Color = JimPalette.OnSurfaceDim,
+    val activeFieldOutline: Color = Color(0xFF38383D),
+    val inactiveValue: Color = Color(0xFF55555A),
+    val activeSetContainer: Color = Color(0xFF151709),
 )

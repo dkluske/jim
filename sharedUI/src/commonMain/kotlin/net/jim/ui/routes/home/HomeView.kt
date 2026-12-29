@@ -11,11 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.toLocalDateTime
+import net.jim.theme.current
 import net.jim.ui.BottomSheet
 import net.jim.ui.HomeRoute
 import net.jim.ui.WorkoutPlanRoute
@@ -30,7 +29,7 @@ fun HomeView(viewModel: HomeViewModel) {
         title = strings.readyToWorkQuestion,
         subtitle = strings.homeDate,
         bottomBar = { PrimaryNavigationBar(viewModel.root, HomeRoute) },
-        modifier = if (showingPlanPartPicker) Modifier.blur(14.dp) else Modifier
+        modifier = if (showingPlanPartPicker) Modifier.blur(MaterialTheme.current.sizes.blurRadius) else Modifier
     ) {
         WorkoutCard {
             WorkoutSection(
@@ -40,7 +39,7 @@ fun HomeView(viewModel: HomeViewModel) {
                     calendarEntries.count { it.hasWorkedOut }.toString()
                 )
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(MaterialTheme.current.spacing.lg))
             SegmentedButtonGroup(
                 labels = calendarEntries.map { entry ->
                     "${dayLabel(entry.date.dayOfWeek, strings)}\n${entry.date.dayOfMonth}"
@@ -54,10 +53,10 @@ fun HomeView(viewModel: HomeViewModel) {
         WorkoutSection(strings.yourPlans)
         Row(
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.md)
         ) {
             viewModel.getWorkoutPlans().forEach { plan ->
-                WorkoutCard(modifier = Modifier.width(280.dp)) {
+                WorkoutCard(modifier = Modifier.width(MaterialTheme.current.sizes.exerciseCardWidth)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -67,7 +66,7 @@ fun HomeView(viewModel: HomeViewModel) {
                             )
                             Text(
                                 strings.nextWorkout,
-                                color = Color(0xFFA1A1AA),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -75,7 +74,13 @@ fun HomeView(viewModel: HomeViewModel) {
                             viewModel.root.navStack.value += BottomSheet.WorkoutPlanPartSelectionModal(
                                 net.jim.data.models.Identifier(plan.id, plan.name)
                             )
-                        }) { Icon(Icons.Default.PlayArrow, strings.startButton, tint = Color(0xFFC6F432)) }
+                        }) {
+                            Icon(
+                                Icons.Default.PlayArrow,
+                                strings.startButton,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                     Button(
                         onClick = {
@@ -87,8 +92,8 @@ fun HomeView(viewModel: HomeViewModel) {
                             )
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFC6F432),
-                            contentColor = Color(0xFF0B0B0C)
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.background
                         )
                     ) { Text(strings.viewPlan) }
                 }
@@ -104,8 +109,13 @@ fun HomeView(viewModel: HomeViewModel) {
                 )
             },
             modifier = Modifier.fillMaxWidth(),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-        ) { Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(strings.createPlan) }
+            shape = MaterialTheme.shapes.small
+        ) {
+            Icon(
+                Icons.Default.Add,
+                null
+            ); Spacer(Modifier.width(MaterialTheme.current.spacing.sm)); Text(strings.createPlan)
+        }
         WorkoutSection(strings.history, strings.allHistory)
         viewModel.getLastWorkouts().forEach { workout ->
             WorkoutCard {
@@ -118,12 +128,12 @@ fun HomeView(viewModel: HomeViewModel) {
                             date.minute.toString().padStart(2, '0')
                         }"
                     },
-                    color = Color(0xFFA1A1AA),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(MaterialTheme.current.spacing.md))
     }
 }
 
