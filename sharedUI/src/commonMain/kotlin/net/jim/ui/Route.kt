@@ -63,4 +63,9 @@ data class WorkoutEntryDetailRoute(
 ) : Route.SecondaryRoute
 
 @Serializable
+data class WorkoutSummaryRoute(
+    val workoutEntryId: kotlin.uuid.Uuid
+) : Route.SecondaryRoute
+
+@Serializable
 data object WorkoutEntryListRoute : Route.SecondaryRoute

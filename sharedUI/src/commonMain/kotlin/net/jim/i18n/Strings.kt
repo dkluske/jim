@@ -104,5 +104,12 @@ data class Strings(
     val deleteWorkoutPlan: String,
     val deleteWorkoutPlanConfirmation: String,
     val lastSession: String,
+    val workoutSummary: String,
+    val date: String,
+    val duration: String,
+    val noSetsRecorded: String,
+    val volume: String,
+    val kgShort: String,
+    val minutesShort: String,
 )
 

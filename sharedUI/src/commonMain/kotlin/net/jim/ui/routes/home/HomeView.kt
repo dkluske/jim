@@ -1,5 +1,6 @@
 package net.jim.ui.routes.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import cafe.adriel.lyricist.LocalStrings
 import kotlinx.datetime.toLocalDateTime
@@ -18,6 +20,7 @@ import net.jim.theme.current
 import net.jim.ui.BottomSheet
 import net.jim.ui.HomeRoute
 import net.jim.ui.WorkoutPlanRoute
+import net.jim.ui.WorkoutSummaryRoute
 import net.jim.ui.components.*
 
 @Composable
@@ -117,20 +120,25 @@ fun HomeView(viewModel: HomeViewModel) {
             ); Spacer(Modifier.width(MaterialTheme.current.spacing.sm)); Text(strings.createPlan)
         }
         WorkoutSection(strings.history, strings.allHistory)
-        viewModel.getLastWorkouts().forEach { workout ->
-            WorkoutCard {
-                Text(workout.workoutPlanPartIdentifier.name, fontWeight = FontWeight.SemiBold)
-                Text(
-                    workout.finishDate.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).let { date ->
-                        "${date.dayOfMonth.toString().padStart(2, '0')}.${
-                            date.monthNumber.toString().padStart(2, '0')
-                        }.${date.year} | ${date.hour.toString().padStart(2, '0')}:${
-                            date.minute.toString().padStart(2, '0')
-                        }"
-                    },
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall
-                )
+        Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.listGap)) {
+            viewModel.getLastWorkouts().forEach { workout ->
+                WorkoutCard(modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable {
+                    viewModel.root.navStack.value += WorkoutSummaryRoute(workout.id)
+                }) {
+                    Text(workout.workoutPlanPartIdentifier.name, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        workout.finishDate.toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault())
+                            .let { date ->
+                                "${date.dayOfMonth.toString().padStart(2, '0')}.${
+                                    date.monthNumber.toString().padStart(2, '0')
+                                }.${date.year} | ${date.hour.toString().padStart(2, '0')}:${
+                                    date.minute.toString().padStart(2, '0')
+                                }"
+                            },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
         Spacer(Modifier.height(MaterialTheme.current.spacing.md))

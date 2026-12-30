@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import net.jim.data.models.WorkoutEntryExercise
 import net.jim.data.models.WorkoutPlanExercise
 import net.jim.theme.current
+import net.jim.ui.WorkoutSummaryRoute
 import net.jim.ui.components.WorkoutCard
 import net.jim.ui.components.WorkoutPage
 import net.jim.ui.components.WorkoutSection
@@ -208,6 +209,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
             }
             viewModel.finishWorkout(entry, executions)
             viewModel.root.navStack.value.remove(viewModel.routeOrigin)
+            viewModel.root.navStack.value += WorkoutSummaryRoute(entry.id)
         },
         onBack = { viewModel.root.navStack.value.remove(viewModel.routeOrigin) }
     ) {

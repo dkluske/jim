@@ -18,10 +18,7 @@ import net.jim.ui.routes.settings.SettingsView
 import net.jim.ui.routes.settings.SettingsViewModel
 import net.jim.ui.routes.stats.StatsView
 import net.jim.ui.routes.stats.StatsViewModel
-import net.jim.ui.routes.workout.WorkoutEntryDetailView
-import net.jim.ui.routes.workout.WorkoutEntryDetailViewModel
-import net.jim.ui.routes.workout.WorkoutEntryListView
-import net.jim.ui.routes.workout.WorkoutEntryListViewModel
+import net.jim.ui.routes.workout.*
 import net.jim.ui.routes.workoutPlan.WorkoutPlanView
 import net.jim.ui.routes.workoutPlan.WorkoutPlanViewModel
 import net.jim.ui.routes.workoutPlan.workoutPlanPart.WorkoutPlanPartView
@@ -87,6 +84,19 @@ fun NavigationRoot(
                             )
                         )
                     }
+                    is WorkoutSummaryRoute -> NavEntry(key) {
+                        WorkoutSummaryView(
+                            viewModel = WorkoutSummaryViewModel(
+                                root = root,
+                                routeOrigin = key,
+                                workoutEntryId = key.workoutEntryId,
+                                workoutEntryTable = tableHolder.workoutEntryTable,
+                                workoutEntryExerciseTable = tableHolder.workoutEntryExerciseTable,
+                                workoutPlanPartTable = tableHolder.workoutPlanPartTable,
+                                jsonExerciseTable = tableHolder.jsonExerciseTable
+                            )
+                        )
+                    }
 
                     is WorkoutPlanRoute -> NavEntry(key) {
                         WorkoutPlanView(
@@ -117,7 +127,8 @@ fun NavigationRoot(
                             viewModel = WorkoutEntryListViewModel(
                                 root = root,
                                 routeOrigin = key,
-                                workoutEntryTable = tableHolder.workoutEntryTable
+                                workoutEntryTable = tableHolder.workoutEntryTable,
+                                workoutPlanPartTable = tableHolder.workoutPlanPartTable
                             )
                         )
                     }
