@@ -29,6 +29,7 @@ val GermanStrings = Strings(
     addWorkoutPlanPart = "Trainingstag hinzufügen",
     newWorkoutPlanPart = "Neuer Trainingstag",
     save = "Speichern",
+    cancel = "Abbrechen",
     edit = "Plan bearbeiten",
     add = "Hinzufügen",
     search = "Suchen",

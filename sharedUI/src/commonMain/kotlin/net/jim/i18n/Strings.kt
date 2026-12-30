@@ -23,6 +23,7 @@ data class Strings(
     val addWorkoutPlanPart: String,
     val newWorkoutPlanPart: String,
     val save: String,
+    val cancel: String,
     val edit: String,
     val add: String,
     val search: String,

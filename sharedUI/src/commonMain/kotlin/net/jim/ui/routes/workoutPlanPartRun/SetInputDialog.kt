@@ -5,14 +5,18 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
@@ -29,6 +33,9 @@ fun SetInputDialog(
     onDismiss: () -> Unit
 ) {
     val focusRequester = remember { FocusRequester() }
+    val draftValue = remember(value, isWeight) {
+        mutableStateOf(if (isWeight) value.trimWeightZeros() else value)
+    }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
     Dialog(
         onDismissRequest = onDismiss,
@@ -48,11 +55,31 @@ fun SetInputDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    TextButton(onClick = onDismiss) {
-                        Text("×", style = MaterialTheme.typography.headlineSmall)
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = LocalStrings.current.cancel,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                     Text(title, style = MaterialTheme.typography.titleLarge)
-                    TextButton(onClick = onDismiss) { Text(LocalStrings.current.save) }
+                    Button(
+                        onClick = {
+                            onValueChange(draftValue.value)
+                            onDismiss()
+                        },
+                        shape = MaterialTheme.shapes.large,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.background
+                        ),
+                        contentPadding = PaddingValues(
+                            horizontal = MaterialTheme.current.spacing.cardPadding,
+                            vertical = MaterialTheme.current.spacing.buttonInset
+                        )
+                    ) {
+                        Text(LocalStrings.current.save, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+                    }
                 }
                 Spacer(Modifier.height(MaterialTheme.current.spacing.xxxl))
                 Text(
@@ -64,14 +91,14 @@ fun SetInputDialog(
                 )
                 Spacer(Modifier.height(MaterialTheme.current.spacing.md))
                 BasicTextField(
-                    value = value,
-                    onValueChange = onValueChange,
+                    value = draftValue.value,
+                    onValueChange = { draftValue.value = it },
                     modifier = Modifier.fillMaxWidth()
                         .focusRequester(focusRequester)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small)
                         .border(
                             MaterialTheme.current.sizes.borderWidth,
-                            MaterialTheme.current.extendedColors.activeFieldOutline,
+                            MaterialTheme.colorScheme.primary,
                             MaterialTheme.shapes.small
                         )
                         .padding(vertical = MaterialTheme.current.spacing.xl),
@@ -86,19 +113,57 @@ fun SetInputDialog(
                     ),
                     decorationBox = { innerTextField ->
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            if (value.isBlank()) {
+                            if (draftValue.value.isBlank()) {
                                 Text("—", color = MaterialTheme.current.extendedColors.inactiveValue)
                             }
                             innerTextField()
                         }
                     }
                 )
+                Spacer(Modifier.height(MaterialTheme.current.spacing.md))
+                val adjustments = if (isWeight) {
+                    listOf("-1" to -1.0, "-0.5" to -0.5, "+0.5" to 0.5, "+1" to 1.0)
+                } else {
+                    listOf("-1" to -1.0, "+1" to 1.0)
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)
+                ) {
+                    adjustments.forEach { (label, amount) ->
+                        Button(
+                            onClick = {
+                                val current = draftValue.value.replace(',', '.').toDoubleOrNull() ?: 0.0
+                                val adjusted = (current + amount).coerceAtLeast(0.0)
+                                val result = if (isWeight) {
+                                    val rounded = (adjusted * 100).toInt() / 100.0
+                                    rounded.toString().removeSuffix(".0")
+                                } else {
+                                    adjusted.toInt().toString()
+                                }
+                                draftValue.value = result
+                            },
+                            modifier = Modifier.weight(1f).height(MaterialTheme.current.sizes.stepperButton),
+                            shape = MaterialTheme.shapes.small,
+                            contentPadding = PaddingValues(
+                                horizontal = MaterialTheme.current.spacing.xs,
+                                vertical = MaterialTheme.current.spacing.buttonInset
+                            ),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                        }
+                    }
+                }
                 Spacer(Modifier.weight(1f))
                 val keypadRows = listOf(
-                    listOf("1", "2", "3"),
-                    listOf("4", "5", "6"),
-                    listOf("7", "8", "9"),
-                    listOf("DEL", "0", if (isWeight) "." else "C")
+                    listOf(Key.One, Key.Two, Key.Three),
+                    listOf(Key.Four, Key.Five, Key.Six),
+                    listOf(Key.Seven, Key.Eight, Key.Nine),
+                    listOf(if (isWeight) Key.Comma else null, Key.Zero, Key.Backspace)
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)) {
                     keypadRows.forEach { row ->
@@ -107,29 +172,53 @@ fun SetInputDialog(
                             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.current.spacing.sm)
                         ) {
                             row.forEach { key ->
-                                Button(
-                                    onClick = {
-                                        onValueChange(
-                                            when (key) {
-                                                "DEL" -> value.dropLast(1)
-                                                "C" -> ""
-                                                "." -> if ('.' in value || ',' in value) value else value + "."
-                                                else -> value + key
+                                val label = when (key) {
+                                    Key.One -> "1"
+                                    Key.Two -> "2"
+                                    Key.Three -> "3"
+                                    Key.Four -> "4"
+                                    Key.Five -> "5"
+                                    Key.Six -> "6"
+                                    Key.Seven -> "7"
+                                    Key.Eight -> "8"
+                                    Key.Nine -> "9"
+                                    Key.Zero -> "0"
+                                    Key.Comma -> ","
+                                    Key.Backspace -> "<"
+                                    else -> ""
+                                }
+                                if (key == null) {
+                                    Spacer(
+                                        Modifier.weight(1f).height(MaterialTheme.current.sizes.stepperButton)
+                                    )
+                                } else {
+                                    Button(
+                                        onClick = {
+                                            draftValue.value = when (key) {
+                                                Key.Backspace -> draftValue.value.dropLast(1)
+                                                Key.Comma -> if ('.' in draftValue.value || ',' in draftValue.value) {
+                                                    draftValue.value
+                                                } else {
+                                                    draftValue.value + "."
+                                                }
+
+                                                else -> draftValue.value + label
                                             }
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                            .height(MaterialTheme.current.sizes.stepperButton),
+                                        shape = MaterialTheme.shapes.small,
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                            contentColor = MaterialTheme.colorScheme.onSurface
                                         )
-                                    },
-                                    modifier = Modifier.weight(1f).height(MaterialTheme.current.sizes.stepperButton),
-                                    shape = MaterialTheme.shapes.small,
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                        contentColor = MaterialTheme.colorScheme.onSurface
-                                    )
-                                ) {
-                                    Text(
-                                        key,
-                                        style = if (key.length == 1) MaterialTheme.typography.titleLarge
-                                        else MaterialTheme.typography.labelLarge
-                                    )
+                                    ) {
+                                        Text(
+                                            label,
+                                            style = if (label.length == 1) MaterialTheme.typography.titleLarge
+                                            else MaterialTheme.typography.labelLarge
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -138,5 +227,10 @@ fun SetInputDialog(
             }
         }
     }
+}
+
+private fun String.trimWeightZeros(): String {
+    if (isBlank() || ('.' !in this && ',' !in this)) return this
+    return trimEnd('0').trimEnd('.', ',').ifEmpty { "0" }
 }
 

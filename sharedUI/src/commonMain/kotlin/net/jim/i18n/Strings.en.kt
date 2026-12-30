@@ -29,6 +29,7 @@ val EnglishStrings = Strings(
     addWorkoutPlanPart = "Add Part",
     newWorkoutPlanPart = "New Part",
     save = "Save",
+    cancel = "Cancel",
     edit = "Edit",
     add = "Add",
     search = "Search",

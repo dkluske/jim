@@ -27,6 +27,11 @@ import kotlin.time.Clock
 private data class WorkoutSetInput(val weight: String, val repetitions: String)
 private data class EditingSetInput(val key: String, val isWeight: Boolean)
 
+private fun formatWeightForDisplay(weight: String): String {
+    if (weight.isBlank() || ('.' !in weight && ',' !in weight)) return weight
+    return weight.trimEnd('0').trimEnd('.', ',').ifEmpty { "0" }
+}
+
 @Composable
 private fun SetInputCell(
     value: String,
@@ -84,28 +89,35 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
     }
     val completedByExercise = remember(part.id) { mutableStateMapOf<kotlin.uuid.Uuid, Int>() }
     val selectedSetByExercise = remember(part.id) { mutableStateMapOf<kotlin.uuid.Uuid, Int>() }
+    val previousHistories = remember(part.id, entry.id) {
+        exercises.associate { exercise ->
+            exercise.id to viewModel.getPreviousExerciseHistory(exercise.jsonExerciseId, entry.id)
+        }
+    }
     val setInputs = remember(part.id) {
         mutableStateMapOf<String, WorkoutSetInput>().apply {
             exercises.forEach { exercise ->
                 val repetitions = (exercise.repetitionInterval as? WorkoutPlanExercise.Repeating)?.repetitions.orEmpty()
-                repetitions.forEachIndexed { index, repetition ->
+                val previousSets = (previousHistories[exercise.id]?.execution
+                        as? WorkoutEntryExercise.WeighedRepetitionExerciseExecution)?.sets.orEmpty()
+                repeat(repetitions.size.coerceAtLeast(1)) { index ->
+                    val repetition = repetitions.getOrNull(index)
+                    val previousSet = previousSets.getOrNull(index)
                     put(
                         "${exercise.id}:$index",
-                        WorkoutSetInput(repetition.weight?.toString() ?: "", repetition.repetitions.toString())
+                        WorkoutSetInput(
+                            previousSet?.weightKg?.toString() ?: repetition?.weight?.toString().orEmpty(),
+                            previousSet?.repetitions?.toString() ?: repetition?.repetitions?.toString() ?: "10"
+                        )
                     )
                 }
-                if (repetitions.isEmpty()) put("${exercise.id}:0", WorkoutSetInput("", "10"))
             }
         }
     }
     var editingInput by remember(part.id) { mutableStateOf<EditingSetInput?>(null) }
     val current = exercises.getOrNull(exerciseIndex)
     val definition = current?.let { remember(it.jsonExerciseId) { viewModel.getExercise(it.jsonExerciseId) } }
-    val previousHistory = current?.let { exercise ->
-        remember(exercise.jsonExerciseId, entry.id) {
-            viewModel.getPreviousExerciseHistory(exercise.jsonExerciseId, entry.id)
-        }
-    }
+    val previousHistory = current?.let { previousHistories[it.id] }
     val setCount = (current?.repetitionInterval as? WorkoutPlanExercise.Repeating)?.repetitions?.size ?: 1
     val totalSets =
         exercises.sumOf { (it.repetitionInterval as? WorkoutPlanExercise.Repeating)?.repetitions?.size ?: 1 }
@@ -233,7 +245,6 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(definition?.category?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 WorkoutTag(
                     strings.exerciseNumber.replace("%1\$d", (exerciseIndex + 1).toString())
@@ -336,7 +347,7 @@ fun WorkoutPlanPartRunView(viewModel: WorkoutPlanPartRunViewModel) {
                         )
                     }
                     SetInputCell(
-                        value = input.weight,
+                        value = formatWeightForDisplay(input.weight),
                         active = activeSet,
                         modifier = Modifier.weight(1f),
                         onClick = { editingInput = EditingSetInput(inputKey, isWeight = true) }

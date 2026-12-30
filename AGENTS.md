@@ -9,6 +9,10 @@
 - If a needed styling token is missing, ask the user for approval before adding it to the theme. Do not introduce a
   local or one-off substitute while waiting for approval.
 
+## Actions
+
+- Use `IconButton` with an icon for icon-only actions. Do not use text characters or glyphs as substitutes for icons.
+
 ## Verification
 
 - Verify code changes by compiling the project before reporting the work as complete.
