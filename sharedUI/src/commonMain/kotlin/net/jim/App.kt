@@ -1,9 +1,7 @@
 package net.jim
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.animation.Crossfade
+import androidx.compose.runtime.*
 import cafe.adriel.lyricist.ProvideStrings
 import cafe.adriel.lyricist.rememberStrings
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +16,7 @@ import net.jim.ui.HomeRoute
 import net.jim.ui.Route
 import net.jim.ui.navigation.NavStack
 import net.jim.ui.navigation.NavigationRoot
+import net.jim.ui.splash.SplashScreen
 
 @Composable
 fun App(
@@ -26,8 +25,9 @@ fun App(
     val lyricist = rememberStrings()
     ProvideStrings(lyricist) {
         AppTheme {
-            val database = JimDatabaseManager.createDatabase(databaseDriverManager)
-            val tableHolder = TableHolder(database)
+            var tableHolder by remember {
+                mutableStateOf<TableHolder?>(null)
+            }
 
             val backStack = remember { mutableStateOf(NavStack<Route>(HomeRoute)) }
 
@@ -36,14 +36,23 @@ fun App(
                     navStack = backStack
                 )
             }
-            NavigationRoot(
-                root = root,
-                tableHolder = tableHolder
-            )
+            Crossfade(targetState = tableHolder, label = "app startup") { readyTableHolder ->
+                if (readyTableHolder != null) {
+                    NavigationRoot(
+                        root = root,
+                        tableHolder = readyTableHolder
+                    )
+                } else {
+                    SplashScreen()
+                }
+            }
 
             LaunchedEffect(Unit) {
-                withContext(Dispatchers.Default) {
-                    loadMissingRevisions(tableHolder.jsonExerciseTable)
+                tableHolder = withContext(Dispatchers.Default) {
+                    val database = JimDatabaseManager.createDatabase(databaseDriverManager)
+                    val initializedTableHolder = TableHolder(database)
+                    loadMissingRevisions(initializedTableHolder.jsonExerciseTable)
+                    initializedTableHolder
                 }
             }
         }
