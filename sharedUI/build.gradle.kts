@@ -46,6 +46,7 @@ kotlin {
             implementation(libs.jetbrains.androidx.icons.core)
             implementation(libs.bundles.androidx.paging)
             implementation(libs.lyricist)
+            implementation(libs.compose.charts)
         }
 
         commonTest.dependencies {

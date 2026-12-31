@@ -66,7 +66,12 @@ fun NavigationRoot(
                         StatsView(
                             viewModel = StatsViewModel(
                                 root = root,
-                                routeOrigin = key
+                                routeOrigin = key,
+                                workoutEntryTable = tableHolder.workoutEntryTable,
+                                workoutEntryExerciseTable = tableHolder.workoutEntryExerciseTable,
+                                workoutPlanTable = tableHolder.workoutPlanTable,
+                                workoutPlanPartTable = tableHolder.workoutPlanPartTable,
+                                jsonExerciseTable = tableHolder.jsonExerciseTable
                             ),
                         )
                     }

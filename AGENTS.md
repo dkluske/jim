@@ -13,6 +13,11 @@
 
 - Use `IconButton` with an icon for icon-only actions. Do not use text characters or glyphs as substitutes for icons.
 
+## Localization
+
+- Put all user-facing UI text in the Lyricist `Strings` model and provide translations for every supported language.
+- Read localized text from `LocalStrings.current` in composables. Do not hard-code user-facing strings in views.
+
 ## Verification
 
 - Verify code changes by compiling the project before reporting the work as complete.

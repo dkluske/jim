@@ -17,10 +17,12 @@ import net.jim.ui.Route
 fun MainRouteScaffold(
     root: Root,
     selected: Route.MainRoute = HomeRoute,
+    scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Scaffold(bottomBar = { PrimaryNavigationBar(root, selected) }) { paddingValues ->
-        Column(Modifier.fillMaxSize().padding(paddingValues).verticalScroll(rememberScrollState())) {
+        val scrollModifier = if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
+        Column(Modifier.fillMaxSize().padding(paddingValues).then(scrollModifier)) {
             content()
         }
     }
